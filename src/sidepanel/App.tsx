@@ -31,7 +31,11 @@ function Shell() {
         </div>
         <nav>
           {TABS.map(([k, label]) => (
-            <button key={k} className={tab === k ? "tab active" : "tab"} onClick={() => setTab(k)}>
+            <button key={k} className={tab === k ? "tab active" : "tab"} onClick={() => {
+                setTab(k);
+                if (!busy) setMessage(null);
+              }}
+            >
               {label}
             </button>
           ))}

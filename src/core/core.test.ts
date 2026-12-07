@@ -5,7 +5,7 @@ import { dedupe, emptyStats } from "./dedup";
 import { importCsv } from "./importCsv";
 import { arxivIdToDoi, finalizeRow, findDoi, normalizeDoi, normalizeTitle, rebuildAbstract } from "./normalize";
 import { parseTotal } from "./pageRows";
-import { dropLastBlock, parseQuery, RQ_SEARCH_STRING, shortStrings, toArxiv, toBoolean, toSemanticScholar, topBlocks } from "./query";
+import { dropLastBlock, parseQuery, RQ_SEARCH_STRING, shortStringGroups, shortStrings, toArxiv, toBoolean, toSemanticScholar, topBlocks } from "./query";
 import { COLUMNS, makeRow } from "./schema";
 import { buildSearchLog } from "./searchLog";
 
@@ -105,6 +105,15 @@ describe("query", () => {
     expect(s).toHaveLength(4);
     expect(s[0]).toBe('"AI-generated pull requests" "risk-based testing" "test changes"');
     expect(s.every((x) => !x.includes("("))).toBe(true);
+  });
+  it("2 nhóm chuỗi rút gọn: đủ khối và bỏ khối O", () => {
+    const g = shortStringGroups(RQ_SEARCH_STRING);
+    expect(g).toHaveLength(2);
+    expect(g[0].strings).toEqual(shortStrings(RQ_SEARCH_STRING));
+    expect(g[1].strings[0]).toBe('"AI-generated pull requests" "risk-based testing"');
+    const oTerms = topBlocks(RQ_SEARCH_STRING)[2];
+    expect(g[1].strings.every((s) => oTerms.every((t) => !s.includes(t)))).toBe(true);
+    expect(shortStringGroups("(a OR b) AND c")).toHaveLength(1);
   });
   it("bỏ khối O", () => {
     expect(dropLastBlock("(a OR b) AND (c OR d) AND (e OR f)")).toBe("(a OR b) AND (c OR d)");

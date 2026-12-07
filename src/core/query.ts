@@ -146,6 +146,24 @@ export function shortStrings(s: string, runs = 5): string[] {
   return [...new Set(out)];
 }
 
+export interface ShortGroup {
+  label: string;
+  strings: string[];
+}
+
+/**
+ * Hai nhóm chuỗi rút gọn cho Google Scholar / Semantic Scholar:
+ * "Đủ 3 khối" (P + I + O) và "Bỏ khối O" (dùng khi < 20 kết quả, theo hướng dẫn).
+ */
+export function shortStringGroups(s: string, runs = 5): ShortGroup[] {
+  const groups: ShortGroup[] = [{ label: "Đủ các khối", strings: shortStrings(s, runs) }];
+  const root = parseQuery(s);
+  if (root.kind === "and" && root.children.length >= 3) {
+    groups.push({ label: "Bỏ khối O (dùng khi < 20 kết quả)", strings: shortStrings(dropLastBlock(s), runs) });
+  }
+  return groups.filter((g) => g.strings.length);
+}
+
 /** Chuỗi bỏ khối cuối (gợi ý khi < 20 kết quả: bỏ khối O). */
 export function dropLastBlock(s: string): string {
   const root = parseQuery(s);

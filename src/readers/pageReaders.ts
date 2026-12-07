@@ -21,6 +21,7 @@ export interface PageReadResult {
   totalText: string;
   items: RawItem[];
   blocked: boolean; // trang captcha / chặn truy cập
+  noResults: boolean; // trang kết quả hợp lệ nhưng nguồn báo 0 kết quả
 }
 
 export function readScholarPage(): PageReadResult {
@@ -60,7 +61,12 @@ export function readScholarPage(): PageReadResult {
     start: Number(u.searchParams.get("start") ?? "0"),
     totalText: txt(document.querySelector("#gs_ab_md .gs_ab_mdw, #gs_ab_md")),
     items,
-    blocked
+    blocked,
+    noResults:
+      !blocked &&
+      items.length === 0 &&
+      (/did not match any articles|không phù hợp với bất kỳ bài viết nào|ne correspond à aucun article/i.test(txt(document.body)) ||
+        !!document.querySelector("#gs_res_ccl, #gs_res_ccl_mid"))
   };
 }
 
@@ -101,6 +107,10 @@ export function readAcmPage(): PageReadResult {
     start: Number(u.searchParams.get("startPage") ?? "0"),
     totalText: txt(document.querySelector(".hitsLength, .result__count")),
     items,
-    blocked
+    blocked,
+    noResults:
+      !blocked &&
+      items.length === 0 &&
+      (/^0$/.test(txt(document.querySelector(".hitsLength"))) || /no results|returned no results|did not return any/i.test(txt(document.querySelector(".search-result, main, body"))))
   };
 }

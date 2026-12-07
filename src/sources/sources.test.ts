@@ -74,6 +74,20 @@ describe("đọc trang đang xem (DOM mẫu)", () => {
     expect(p.totalText).toContain("1,230");
     expect(p.blocked).toBe(false);
   });
+  it("Google Scholar báo 0 kết quả -> noResults, không phải lỗi", () => {
+    document.body.innerHTML = `
+      <div id="gs_res_ccl"><div id="gs_res_ccl_mid">
+        <div class="gs_med"><p>Tìm kiếm - <b>"agentic pull requests" "code churn" "test co-change"</b> - không phù hợp với bất kỳ bài viết nào được công bố kể từ năm <b>2023</b>.</p></div>
+      </div></div>`;
+    const p = readScholarPage();
+    expect(p.items).toHaveLength(0);
+    expect(p.noResults).toBe(true);
+    expect(p.blocked).toBe(false);
+  });
+  it("Trang lạ không có kết quả cũng không có dấu hiệu 0 kết quả -> noResults = false", () => {
+    document.body.innerHTML = `<div class="something-else">Hello</div>`;
+    expect(readScholarPage().noResults).toBe(false);
+  });
   it("ACM DL", () => {
     document.body.innerHTML = `
       <span class="hitsLength">37</span>

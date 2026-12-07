@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { bibToRows } from "../core/bibtex";
 import { importCsv } from "../core/importCsv";
 import { pageToRows, parseTotal } from "../core/pageRows";
-import { dropLastBlock, shortStrings, toArxiv, toBoolean, toSemanticScholar } from "../core/query";
+import { dropLastBlock, shortStringGroups, shortStrings, ShortGroup, toArxiv, toBoolean, toSemanticScholar } from "../core/query";
 import { DATABASES, DatabaseKey, RecordRow, todayIso } from "../core/schema";
 import { PageReadResult, readAcmPage, readScholarPage } from "../readers/pageReaders";
 import { searchArxiv } from "../sources/arxiv";
@@ -48,13 +48,14 @@ export function CollectTab() {
     setSent(translate(db, settings.searchString));
   }, [db, settings.searchString]);
 
-  const shorts = useMemo(() => {
+  const groups = useMemo<ShortGroup[]>(() => {
     try {
-      return shortStrings(settings.searchString);
+      return shortStringGroups(settings.searchString);
     } catch {
       return [];
     }
   }, [settings.searchString]);
+  const allShorts = groups.flatMap((g) => g.strings);
 
   const ctx = (signal: AbortSignal, progress: (m: string) => void) => ({ signal, onProgress: progress, maxRecords: settings.maxRecords, retrievedDate: todayIso() });
 
@@ -110,7 +111,11 @@ export function CollectTab() {
     run(async () => {
       const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       if (!tab?.id || !tab.url) throw new Error("Không thấy tab đang mở.");
-      const host = new URL(tab.url).hostname;
+      const tabUrl = new URL(tab.url);
+      const host = tabUrl.hostname;
+      if (/(^|\.)google\./.test(host) && tabUrl.pathname.startsWith("/sorry")) {
+        throw new Error("Google Scholar đang yêu cầu xác minh captcha (do tìm quá nhiều trong thời gian ngắn). Hãy tự xác minh trên trang, đợi vài phút rồi bấm đọc lại. Công cụ không vượt captcha.");
+      }
       const isScholar = /(^|\.)scholar\.google\./.test(host);
       const isAcm = host === "dl.acm.org";
       if (!isScholar && !isAcm) throw new Error("Tab đang mở không phải trang kết quả Google Scholar hoặc ACM DL.");
@@ -118,9 +123,11 @@ export function CollectTab() {
       const page = res?.result as PageReadResult | undefined;
       if (!page) throw new Error("Không đọc được trang.");
       if (page.blocked) throw new Error("Trang đang yêu cầu xác minh (captcha). Hãy tự xử lý trên trang, đợi một lúc rồi đọc lại. Công cụ không vượt captcha.");
-      if (!page.items.length) throw new Error("Không tìm thấy kết quả nào trên trang này.");
+      if (!page.items.length && !page.noResults) {
+        throw new Error("Trang có vẻ có kết quả nhưng công cụ không đọc được (có thể trang đã đổi giao diện). Hãy lưu trang (Ctrl+S, Webpage HTML only) gửi người phụ trách công cụ, tạm thời dùng cách Nhập BibTeX.");
+      }
       const rows = pageToRows(page, todayIso());
-      const total = parseTotal(page.totalText);
+      const total = page.noResults ? 0 : parseTotal(page.totalText);
       const pageDb = isScholar ? DATABASES.scholar : DATABASES.acm;
       setSession((s) => {
         const last = s.runs[s.runs.length - 1];
@@ -139,11 +146,14 @@ export function CollectTab() {
                 reportedTotal: total,
                 fetched: rows.length,
                 added: countOnly ? 0 : rows.length,
-                note: `Trang bắt đầu từ kết quả thứ: ${page.start}`
+                note: page.noResults ? "Nguồn báo 0 kết quả." : `Trang bắt đầu từ kết quả thứ: ${page.start}`
               }
             ];
         return { ...s, records: countOnly ? s.records : [...s.records, ...rows], runs };
       });
+      if (page.noResults) {
+        return `${pageDb} báo 0 kết quả cho chuỗi này; đã ghi lượt này vào log (số kết quả = 0). Theo hướng dẫn (< 20 kết quả), hãy dùng các chuỗi nhóm "Bỏ khối O".`;
+      }
       return `Đọc được ${rows.length} kết quả trên trang này (nguồn báo khoảng ${total ?? "?"}). Chuyển sang trang kế tiếp rồi bấm đọc tiếp.`;
     });
 
@@ -199,20 +209,26 @@ export function CollectTab() {
 
       {db === "scholar" ? (
         <div>
-          <b>Chuỗi rút gọn cho Google Scholar</b> (mỗi khối một từ khóa, không ngoặc; chạy 4–5 lượt):
-          <ol className="shorts">
-            {shorts.map((q) => (
-              <li key={q}>
-                <code>{q}</code>{" "}
-                <button className="link" onClick={() => void navigator.clipboard.writeText(q)}>
-                  chép
-                </button>{" "}
-                <a href={`https://scholar.google.com/scholar?q=${encodeURIComponent(q)}&as_ylo=${settings.fromYear}`} target="_blank" rel="noreferrer">
-                  mở
-                </a>
-              </li>
-            ))}
-          </ol>
+          <b>Chuỗi rút gọn cho Google Scholar</b> (mỗi khối một từ khóa, không ngoặc). Bấm <i>mở</i>, rồi ở mỗi trang kết quả bấm <i>Đọc trang đang xem</i>.
+          Chuỗi ra 0 kết quả vẫn bấm đọc để ghi lượt đó vào log. Scholar không tính vào PRISMA nên cứ chạy cả hai nhóm, công cụ tự bỏ trùng.
+          {groups.map((g) => (
+            <div key={g.label}>
+              <div className="group-label">{g.label}</div>
+              <ol className="shorts">
+                {g.strings.map((q) => (
+                  <li key={q}>
+                    <code>{q}</code>{" "}
+                    <button className="link" onClick={() => void navigator.clipboard.writeText(q)}>
+                      chép
+                    </button>{" "}
+                    <a href={`https://scholar.google.com/scholar?q=${encodeURIComponent(q)}&as_ylo=${settings.fromYear}`} target="_blank" rel="noreferrer">
+                      mở
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
         </div>
       ) : (
         <label>
@@ -224,9 +240,11 @@ export function CollectTab() {
       {db === "s2" && (
         <button
           className="link"
-          onClick={() => setSent((cur) => [cur, ...shorts.map((q) => translate("s2", q))].filter(Boolean).join("\n"))}
+          onClick={() =>
+            setSent((cur) => [...new Set([...cur.split("\n"), ...allShorts.map((q) => translate("s2", q))].map((l) => l.trim()).filter(Boolean))].join("\n"))
+          }
         >
-          + Thêm {shorts.length} chuỗi rút gọn (mỗi khối một từ khóa)
+          + Thêm {allShorts.length} chuỗi rút gọn (đủ các khối + bỏ khối O)
         </button>
       )}
       {db === "openalex" && (

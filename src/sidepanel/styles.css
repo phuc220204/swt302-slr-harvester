@@ -275,3 +275,8 @@ input.tiny {
   width: 60px;
   padding: 2px 4px;
 }
+.group-label {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
