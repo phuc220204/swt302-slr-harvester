@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+*.zip
+*.log
+.env*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# dữ liệu thật của thành viên không đưa lên repo công khai
+*.csv
+!src/test/fixtures/*.csv

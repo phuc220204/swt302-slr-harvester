@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "SWT302 SLR Harvester",
+  "version": "0.1.0",
+  "description": "Thu thập bản ghi tài liệu cho SLR: API OpenAlex, Semantic Scholar, IEEE, arXiv; nhập file IEEE/ACM/Scholar; xuất 01_all_records.csv.",
+  "permissions": ["storage", "sidePanel", "scripting", "activeTab"],
+  "host_permissions": [
+    "https://api.openalex.org/*",
+    "https://api.semanticscholar.org/*",
+    "https://ieeexploreapi.ieee.org/*",
+    "https://export.arxiv.org/*",
+    "https://dl.acm.org/*",
+    "https://scholar.google.com/*",
+    "https://scholar.google.com.vn/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": {
+    "default_title": "Mở SLR Harvester",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}
