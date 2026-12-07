@@ -16,14 +16,51 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 ## Cài đặt (2 phút, không cần Node)
 
-1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.1.0.zip`.
-2. Giải nén. Bạn sẽ có thư mục `swt302-slr-harvester` (bên trong có `manifest.json`).
-3. Mở Chrome (hoặc Edge, Cốc Cốc) và vào `chrome://extensions`.
-4. Bật **Developer mode** (góc trên bên phải).
-5. Bấm **Load unpacked** và chọn thư mục `swt302-slr-harvester` vừa giải nén.
-6. Ghim icon kính lúp lên thanh công cụ. Bấm icon để mở **side panel** bên phải. Panel không tự đóng khi bạn bấm sang trang khác.
+> **Quy tắc duy nhất cần nhớ:** khi bấm Load unpacked, phải chọn **đúng thư mục có file `manifest.json` nằm ngay bên trong**. Chọn sai thư mục sẽ báo lỗi "Manifest file is missing or unreadable" (tiếng Việt: "Tệp kê khai bị thiếu hoặc không thể đọc được").
 
-Cập nhật bản mới: tải zip mới, giải nén đè lên thư mục cũ, rồi bấm nút ↻ của extension trong `chrome://extensions`. Dữ liệu phiên và API key vẫn được giữ.
+**Cách A: dùng bản zip (khuyên dùng cho cả nhóm)**
+
+1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.1.0.zip` (ở mục **Assets**, **không** tải "Source code").
+2. Chuột phải vào file zip → **Extract All…** → **Extract**. Windows tạo 2 lớp thư mục:
+
+   ```
+   swt302-slr-harvester-v0.1.0\          <- lớp ngoài, KHÔNG chọn thư mục này
+   └─ swt302-slr-harvester\              <- CHỌN thư mục này
+      ├─ manifest.json
+      ├─ sidepanel.html
+      ├─ background.js
+      ├─ assets\
+      └─ icons\
+   ```
+
+3. Mở trang quản lý tiện ích:
+   - Chrome / Cốc Cốc: gõ `chrome://extensions` vào thanh địa chỉ.
+   - Edge: gõ `edge://extensions`.
+4. Bật **Developer mode** (Edge tiếng Việt: **Chế độ dành cho nhà phát triển**, ở cột trái hoặc góc trên bên phải).
+5. Bấm **Load unpacked** (Edge tiếng Việt: **Tải mục đã giải nén**). Đi vào lớp ngoài, chọn thư mục **bên trong** `swt302-slr-harvester` (thư mục có `manifest.json`), rồi bấm **Select Folder**.
+6. Ghim icon kính lúp lên thanh công cụ (nút hình mảnh ghép → ghim). Bấm icon để mở **side panel** bên phải. Panel không tự đóng khi bạn bấm sang trang khác.
+
+**Cách B: dùng mã nguồn (người sửa code, hoặc đã clone repo)**
+
+Thư mục gốc của repo **không** có `manifest.json` (file này nằm trong `public/` và chỉ đầy đủ sau khi build). Phải build rồi chọn thư mục **`dist`**:
+
+```powershell
+npm install
+npm run build
+```
+
+Sau đó Load unpacked và chọn `<thư mục repo>\dist`. **Không** chọn thư mục gốc của repo, cũng **không** chọn `public` (thiếu mã đã build).
+
+**Cập nhật bản mới:** tải zip mới, giải nén đè lên thư mục cũ (cùng đường dẫn), rồi bấm nút ↻ của extension trong trang quản lý tiện ích. Dữ liệu phiên và API key vẫn được giữ. Nếu giải nén ra chỗ khác thì phải Load unpacked lại, và dữ liệu phiên cũ sẽ không đi theo.
+
+### Lỗi thường gặp khi cài
+
+| Báo lỗi | Nguyên nhân | Cách sửa |
+|---|---|---|
+| Manifest file is missing or unreadable / Tệp kê khai bị thiếu hoặc không thể đọc được | Chọn sai thư mục: lớp ngoài của zip, thư mục gốc repo, hoặc tải nhầm "Source code" | Chọn thư mục có `manifest.json` ngay bên trong: `swt302-slr-harvester` lớp trong (cách A) hoặc `dist` (cách B) |
+| Không thấy nút Load unpacked | Chưa bật Developer mode | Bật Developer mode / Chế độ dành cho nhà phát triển |
+| Extension biến mất hoặc báo lỗi sau khi xóa/di chuyển thư mục | Chrome đọc trực tiếp từ thư mục đã chọn | Để thư mục giải nén cố định (vd `Documents\swt302-slr-harvester`), đừng xóa |
+| Bấm icon không thấy panel | Trình duyệt quá cũ (side panel cần Chrome/Edge 114 trở lên) | Cập nhật trình duyệt |
 
 ## API key (miễn phí, không bắt buộc)
 
