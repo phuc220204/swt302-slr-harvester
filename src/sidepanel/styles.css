@@ -280,3 +280,38 @@ input.tiny {
   font-weight: 600;
   font-size: 12px;
 }
+button.armed {
+  background: var(--err-bg);
+  color: var(--err-fg);
+  border-color: var(--err-fg);
+  font-weight: 600;
+}
+button.link.armed {
+  padding: 0 4px;
+  text-decoration: none;
+  border-radius: 4px;
+}
+tr.warn-row td {
+  color: var(--warn-fg);
+}
+.runs tr:not(.sub) td {
+  border-bottom: none;
+}
+.runs tr.sub td {
+  padding-top: 0;
+}
+.runs tr.sub code {
+  display: block;
+  font-size: 11px;
+  word-break: break-word;
+  color: var(--muted);
+}
+.runs input.reason {
+  width: 100%;
+  margin-top: 2px;
+  font-size: 12px;
+}
+ul.hint {
+  margin: 0;
+  padding-left: 18px;
+}

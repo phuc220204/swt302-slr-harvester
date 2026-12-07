@@ -61,7 +61,7 @@ function pickDelimiter(line: string): string {
 }
 
 /** Gán record_id R001, R002... (đủ chữ số nếu > 999). */
-export function assignRecordIds(rows: RecordRow[], prefix = "R"): RecordRow[] {
+export function assignRecordIds<T extends RecordRow>(rows: T[], prefix = "R"): T[] {
   const width = Math.max(3, String(rows.length).length);
   return rows.map((r, i) => ({ ...r, record_id: `${prefix}${String(i + 1).padStart(width, "0")}` }));
 }

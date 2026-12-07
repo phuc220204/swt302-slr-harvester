@@ -55,7 +55,7 @@ describe("csv", () => {
 });
 
 describe("dedup", () => {
-  it("DOI trước, tiêu đề sau; preprint nhường bản đã đăng; điền ô trống", () => {
+  it("DOI trước, tiêu đề (+ năm) sau; giữ bản đầy đủ hơn; điền ô trống", () => {
     const rows = [
       makeRow({ title: "Analyzing Message-Code Inconsistency", doi: "10.48550/arxiv.2601.04886", venue: "arXiv preprint", database: "OpenAlex" }),
       makeRow({ title: "Analyzing message-code inconsistency.", doi: "10.1145/3793302.3793583", venue: "MSR 2026", abstract: "abs" }),
@@ -216,7 +216,7 @@ describe("search-log & trang", () => {
       snowball: [{ seedDoi: "10.1/s", round: 1, direction: "Lùi", screened: 50, added: 4, finalIncluded: "", via: "Semantic Scholar" }],
       generatedAt: "2026-12-08"
     });
-    expect(md).toContain("| 1 | 2026-12-08 | API | `a AND b` | 37 | 37 |");
+    expect(md).toContain("| 1 | 2026-12-08 | OpenAlex | API | `a AND b` | 2 khối (1·2) | — | 37 | 37 |");
     expect(md).toContain("trước **40**, sau **37**");
     expect(md).toContain("| 10.1/s | 1 | Lùi | 50 | 4 |");
   });

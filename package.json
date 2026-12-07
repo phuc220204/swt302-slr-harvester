@@ -1,6 +1,6 @@
 {
   "name": "swt302-slr-harvester",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Chrome extension thu thập bản ghi tài liệu cho SLR (SWT302 RBL-1): API OpenAlex, Semantic Scholar, IEEE, arXiv; nhập file IEEE/ACM/Scholar; xuất 01_all_records.csv theo cột chuẩn.",
@@ -13,6 +13,7 @@
     "smoke": "vite-node scripts/smoke.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

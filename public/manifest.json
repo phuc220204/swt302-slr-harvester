@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SWT302 SLR Harvester",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Thu thập bản ghi tài liệu cho SLR: API OpenAlex, Semantic Scholar, IEEE, arXiv; nhập file IEEE/ACM/Scholar; xuất 01_all_records.csv.",
   "permissions": ["storage", "sidePanel", "scripting", "activeTab"],
   "host_permissions": [

@@ -18,6 +18,9 @@ export const COLUMNS = [
 export type Column = (typeof COLUMNS)[number];
 export type RecordRow = Record<Column, string>;
 
+/** Bản ghi lưu trong phiên: thêm runId (nội bộ, không xuất CSV) để xóa được theo lượt. */
+export type StoredRow = RecordRow & { runId?: string };
+
 export type SourceKind = "search" | "snowball-back" | "snowball-fwd";
 
 export const DATABASES = {
@@ -57,6 +60,12 @@ export interface SearchRun {
   added: number; // số dòng thêm vào bảng sau khi lượt kết thúc
   note: string;
   error?: string;
+  /** Mô tả số khối của chuỗi đã gửi so với thẻ RQ, vd "3 khối (P·I·O)", "2 khối (bỏ khối O)". */
+  blocks?: string;
+  /** Trường tìm + bộ lọc đã dùng, vd "tiêu đề + abstract; năm ≥ 2023". */
+  filters?: string;
+  /** Lý do chỉnh chuỗi / ghi chú của người chạy (sửa được trên bảng lượt). */
+  reason?: string;
 }
 
 export interface SnowballEntry {

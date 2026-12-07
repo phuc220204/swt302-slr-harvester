@@ -1,8 +1,11 @@
 import { createContext, ReactNode, useCallback, useContext, useRef, useState } from "react";
+import { describeBlocks } from "../core/query";
 import { RecordRow, SearchRun, todayIso } from "../core/schema";
-import { Session, Settings, newId, useSession, useSettings } from "./store";
+import { EMPTY_SESSION, newId, removeRunFromSession, Session, Settings, useSession, useSettings } from "./store";
 
 type Task = (signal: AbortSignal, progress: (m: string) => void) => Promise<string | void>;
+
+export type NewRun = Omit<SearchRun, "id" | "date" | "added"> & { date?: string };
 
 interface Ctx {
   settings: Settings;
@@ -16,7 +19,11 @@ interface Ctx {
   setMessage: (m: { kind: "ok" | "err"; text: string } | null) => void;
   run: (task: Task) => Promise<void>;
   stop: () => void;
-  addRun: (run: Omit<SearchRun, "id" | "date" | "added">, rows: RecordRow[], countOnly?: boolean) => void;
+  /** Ghi một lượt (và thêm bản ghi, gắn runId). Trả về id lượt. */
+  addRun: (run: NewRun, rows: RecordRow[], countOnly?: boolean) => string;
+  updateRun: (id: string, patch: Partial<SearchRun>) => void;
+  removeRun: (id: string) => void;
+  clearSession: () => void;
 }
 
 const C = createContext<Ctx | null>(null);
@@ -34,6 +41,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState("");
   const [message, setMessage] = useState<Ctx["message"]>(null);
   const ctl = useRef<AbortController | null>(null);
+  const searchString = useRef(settings.searchString);
+  searchString.current = settings.searchString;
 
   const run = useCallback(async (task: Task) => {
     ctl.current?.abort();
@@ -58,17 +67,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addRun = useCallback<Ctx["addRun"]>(
     (r, rows, countOnly) => {
+      const id = newId();
+      const blocks = r.blocks ?? (r.querySent ? describeBlocks(r.querySent, searchString.current).label : "—");
       setSession((s) => ({
         ...s,
-        records: countOnly ? s.records : [...s.records, ...rows],
-        runs: [...s.runs, { ...r, id: newId(), date: todayIso(), added: countOnly ? 0 : rows.length, note: countOnly ? `${r.note} Chạy lại để kiểm (không thêm dòng).`.trim() : r.note }]
+        records: countOnly ? s.records : [...s.records, ...rows.map((x) => ({ ...x, runId: id }))],
+        runs: [
+          ...s.runs,
+          {
+            ...r,
+            id,
+            blocks,
+            date: r.date ?? todayIso(),
+            added: countOnly ? 0 : rows.length,
+            note: countOnly ? `${r.note} Chạy lại để kiểm (không thêm dòng).`.trim() : r.note
+          }
+        ]
       }));
+      return id;
     },
     [setSession]
   );
 
+  const updateRun = useCallback<Ctx["updateRun"]>(
+    (id, patch) => setSession((s) => ({ ...s, runs: s.runs.map((r) => (r.id === id ? { ...r, ...patch } : r)) })),
+    [setSession]
+  );
+
+  const removeRun = useCallback((id: string) => setSession((s) => removeRunFromSession(s, id)), [setSession]);
+
+  const clearSession = useCallback(() => {
+    setSession(() => EMPTY_SESSION);
+    setMessage({ kind: "ok", text: "Đã xóa phiên làm việc (giữ thiết lập và API key)." });
+  }, [setSession]);
+
   return (
-    <C.Provider value={{ settings, setSettings, session, setSession, ready: r1 && r2, busy, progress, message, setMessage, run, stop, addRun }}>
+    <C.Provider
+      value={{ settings, setSettings, session, setSession, ready: r1 && r2, busy, progress, message, setMessage, run, stop, addRun, updateRun, removeRun, clearSession }}
+    >
       {children}
     </C.Provider>
   );

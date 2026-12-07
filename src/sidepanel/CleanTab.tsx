@@ -7,7 +7,7 @@ import { oaToRow, openAlexByDois } from "../sources/openalex";
 import { useApp } from "./context";
 
 export function CleanTab() {
-  const { settings, session, setSession, busy, run } = useApp();
+  const { settings, session, setSession, busy, run, addRun } = useApp();
   const d = useMemo(() => dedupe(session.records), [session.records]);
   const st = emptyStats(d.rows);
   const [sample, setSample] = useState<RecordRow[]>([]);
@@ -64,15 +64,31 @@ export function CleanTab() {
         return w ? [oaToRow(w, { database: "Thẻ RQ", source: "search", query: "Bài cô cung cấp trên thẻ RQ", retrieved_date: todayIso() })] : [];
       });
       const missing = dois.filter((x) => !map.has(x));
-      setSession((s) => ({ ...s, records: [...s.records, ...rows] }));
+      addRun(
+        {
+          database: "Thẻ RQ",
+          method: "Thêm theo DOI (bài trên thẻ RQ)",
+          queryOriginal: settings.searchString,
+          querySent: "",
+          blocks: "—",
+          filters: "—",
+          reportedTotal: null,
+          fetched: rows.length,
+          note: `${dois.length} DOI, lấy metadata qua OpenAlex.`
+        },
+        rows
+      );
       setDoiList(missing.join("\n"));
       return `Đã thêm ${rows.length} bài.${missing.length ? ` ${missing.length} DOI không có trên OpenAlex (còn lại trong ô, thêm tay bằng file CSV).` : ""}`;
     });
 
-  const removeRow = (row: RecordRow) =>
-    setSession((s) => ({ ...s, records: s.records.filter((r) => !(r.title === row.title && r.doi === row.doi)) }));
+  /** Xóa dòng khỏi bảng: xóa mọi bản gốc đã gộp vào dòng này (mọi bản trùng). */
+  const removeRow = (idx: number) => {
+    const drop = new Set(d.groups[idx] ?? []);
+    setSession((s) => (s.records === session.records ? { ...s, records: s.records.filter((_, i) => !drop.has(i)) } : s));
+  };
 
-  const shown = d.rows.filter((r) => !filter || (r.title + " " + r.doi + " " + r.database).toLowerCase().includes(filter.toLowerCase()));
+  const shown = d.rows.map((r, idx) => ({ r, idx })).filter(({ r }) => !filter || (r.title + " " + r.doi + " " + r.database).toLowerCase().includes(filter.toLowerCase()));
   const pct = (n: number) => (st.total ? Math.round((100 * n) / st.total) : 0);
 
   return (
@@ -82,7 +98,7 @@ export function CleanTab() {
           <b>{d.before}</b> bản ghi lấy về → <b>{d.after}</b> sau bỏ trùng
           <br />
           <span className="hint">
-            trùng DOI {d.byDoi}, trùng tiêu đề chuẩn hóa {d.byTitle}
+            trùng DOI {d.byDoi}, trùng tên + tác giả + năm {d.byTitle}
           </span>
         </div>
         <div>
@@ -131,8 +147,8 @@ export function CleanTab() {
       <input placeholder="Lọc theo tiêu đề / DOI / nguồn" value={filter} onChange={(e) => setFilter(e.target.value)} />
       <table className="records">
         <tbody>
-          {shown.slice(0, 300).map((r) => (
-            <tr key={r.title + r.doi + r.database}>
+          {shown.slice(0, 300).map(({ r, idx }) => (
+            <tr key={idx + r.title}>
               <td>
                 <a href={r.url || "#"} target="_blank" rel="noreferrer">
                   {r.title}
@@ -144,7 +160,7 @@ export function CleanTab() {
                 </div>
               </td>
               <td>
-                <button className="link" title="Xóa khỏi bảng (mọi bản trùng)" onClick={() => removeRow(r)}>
+                <button className="link" title={`Xóa khỏi bảng (${d.groups[idx]?.length ?? 1} bản gốc)`} onClick={() => removeRow(idx)}>
                   ×
                 </button>
               </td>

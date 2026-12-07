@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { bibToRows } from "../core/bibtex";
-import { importCsv } from "../core/importCsv";
+import { checkImport, CsvImportResult, importCsv, importXlsx } from "../core/importCsv";
 import { pageToRows, parseTotal } from "../core/pageRows";
-import { dropLastBlock, shortStringGroups, shortStrings, ShortGroup, toArxiv, toBoolean, toSemanticScholar } from "../core/query";
+import { describeBlocks, dropLastBlock, shortStringGroups, shortStrings, ShortGroup, toArxiv, toBoolean, toSemanticScholar } from "../core/query";
 import { DATABASES, DatabaseKey, RecordRow, todayIso } from "../core/schema";
 import { PageReadResult, readAcmPage, readScholarPage } from "../readers/pageReaders";
 import { searchArxiv } from "../sources/arxiv";
@@ -10,8 +10,9 @@ import { searchIeee } from "../sources/ieee";
 import { OAField, searchOpenAlex } from "../sources/openalex";
 import { searchSemanticScholar } from "../sources/semanticScholar";
 import { HarvestResult } from "../sources/types";
+import { ConfirmButton } from "./ConfirmButton";
 import { useApp } from "./context";
-import { newId } from "./store";
+import { countRunRecords, newId } from "./store";
 
 function translate(db: DatabaseKey, s: string): string {
   try {
@@ -34,13 +35,14 @@ const GUIDE: Record<DatabaseKey, string> = {
 };
 
 export function CollectTab() {
-  const { settings, session, setSession, busy, run, addRun, setMessage } = useApp();
+  const { settings, session, setSession, busy, run, addRun, updateRun, removeRun, clearSession } = useApp();
   const db = settings.database;
   const dbName = DATABASES[db];
   const [sent, setSent] = useState(() => translate(db, settings.searchString));
   const [oaField, setOaField] = useState<OAField>("title_and_abstract");
   const [countOnly, setCountOnly] = useState(false);
   const [webTotal, setWebTotal] = useState("");
+  const [webFilters, setWebFilters] = useState("");
   const lastRun = [...session.runs].reverse().find((r) => r.database === dbName && !r.error);
   const lastTotal = lastRun ? lastRun.reportedTotal : null;
 
@@ -59,9 +61,28 @@ export function CollectTab() {
 
   const ctx = (signal: AbortSignal, progress: (m: string) => void) => ({ signal, onProgress: progress, maxRecords: settings.maxRecords, retrievedDate: todayIso() });
 
+  const OA_FIELD_LABEL: Record<OAField, string> = { title_and_abstract: "tiêu đề + abstract", title: "chỉ tiêu đề", fulltext: "tiêu đề + abstract + full text" };
+  function apiFilters(): string {
+    const y = settings.fromYear ? `năm ≥ ${settings.fromYear}` : "không lọc năm";
+    if (db === "openalex") return `trường: ${OA_FIELD_LABEL[oaField]}; ${y}`;
+    if (db === "s2") return `/paper/search/bulk (tiêu đề + abstract); ${y}`;
+    if (db === "ieee") return `API querytext (mọi trường); ${settings.fromYear ? `start_year = ${settings.fromYear}` : "không lọc năm"}`;
+    if (db === "arxiv") return "all: (mọi trường); API không lọc năm, IC-Y áp ở vòng 1";
+    return "";
+  }
+
   function record(res: HarvestResult, method: string) {
     addRun(
-      { database: dbName, method, queryOriginal: settings.searchString, querySent: res.querySent, reportedTotal: res.reportedTotal, fetched: res.rows.length, note: res.note },
+      {
+        database: dbName,
+        method,
+        queryOriginal: settings.searchString,
+        querySent: res.querySent,
+        reportedTotal: res.reportedTotal,
+        fetched: res.rows.length,
+        note: res.note,
+        filters: apiFilters()
+      },
       res.rows,
       countOnly
     );
@@ -74,7 +95,21 @@ export function CollectTab() {
       ...s,
       runs: [
         ...s.runs,
-        { id: newId(), database: dbName, method, queryOriginal: settings.searchString, querySent, date: todayIso(), reportedTotal: null, fetched: 0, added: 0, note: "", error: (e as Error).message }
+        {
+          id: newId(),
+          database: dbName,
+          method,
+          queryOriginal: settings.searchString,
+          querySent,
+          date: todayIso(),
+          reportedTotal: null,
+          fetched: 0,
+          added: 0,
+          note: "",
+          error: (e as Error).message,
+          blocks: describeBlocks(querySent, settings.searchString).label,
+          filters: apiFilters()
+        }
       ]
     }));
   }
@@ -132,12 +167,15 @@ export function CollectTab() {
       setSession((s) => {
         const last = s.runs[s.runs.length - 1];
         const same = last && last.database === pageDb && last.method === "Đọc trang đang xem" && last.querySent === page.query && !countOnly;
+        const runId = same ? last.id : newId();
         const runs = same
           ? [...s.runs.slice(0, -1), { ...last, fetched: last.fetched + rows.length, added: last.added + rows.length, reportedTotal: total ?? last.reportedTotal, note: `${last.note}, ${page.start}` }]
           : [
               ...s.runs,
               {
-                id: newId(),
+                id: runId,
+                blocks: describeBlocks(page.query, settings.searchString).label,
+                filters: page.filters,
                 database: pageDb,
                 method: "Đọc trang đang xem",
                 queryOriginal: settings.searchString,
@@ -149,7 +187,7 @@ export function CollectTab() {
                 note: page.noResults ? "Nguồn báo 0 kết quả." : `Trang bắt đầu từ kết quả thứ: ${page.start}`
               }
             ];
-        return { ...s, records: countOnly ? s.records : [...s.records, ...rows], runs };
+        return { ...s, records: countOnly ? s.records : [...s.records, ...rows.map((r) => ({ ...r, runId }))], runs };
       });
       if (page.noResults) {
         return `${pageDb} báo 0 kết quả cho chuỗi này; đã ghi lượt này vào log (số kết quả = 0). Theo hướng dẫn (< 20 kết quả), hãy dùng các chuỗi nhóm "Bỏ khối O".`;
@@ -161,39 +199,54 @@ export function CollectTab() {
     if (!files?.length) return;
     void run(async () => {
       const msgs: string[] = [];
-      let all: RecordRow[] = [];
+      const warns: string[] = [];
+      const total = webTotal ? Number(webTotal.replace(/[.,\s]/g, "")) : null;
       for (const f of Array.from(files)) {
-        const text = await f.text();
         const base = { database: dbName, source: "search", query: sent, retrieved_date: todayIso() };
         let rows: RecordRow[];
-        if (/\.(bib|bibtex)$/i.test(f.name) || /^\s*@/.test(text)) {
-          rows = bibToRows(text, base);
-          msgs.push(`${f.name}: ${rows.length} bản ghi BibTeX`);
-        } else {
-          const r = importCsv(text, base);
+        if (/\.xlsx$/i.test(f.name)) {
+          const r: CsvImportResult = importXlsx(new Uint8Array(await f.arrayBuffer()), base);
           rows = r.rows;
-          msgs.push(`${f.name}: ${rows.length} bản ghi${r.format === "chuan" ? " (file cột chuẩn, giữ nguyên các cột)" : r.missing.length ? ` (thiếu cột: ${r.missing.join(", ")})` : ""}`);
+          msgs.push(`${f.name}: ${rows.length} bản ghi Excel (${(r.sheets ?? []).map((x) => `${x.name}: ${x.rows}`).join(", ")})${r.missing.length ? `, thiếu cột: ${r.missing.join(", ")}` : ""}`);
+        } else {
+          const text = await f.text();
+          if (/\.(bib|bibtex)$/i.test(f.name) || /^\s*@/.test(text)) {
+            rows = bibToRows(text, base);
+            msgs.push(`${f.name}: ${rows.length} bản ghi BibTeX`);
+          } else {
+            const r = importCsv(text, base);
+            rows = r.rows;
+            msgs.push(`${f.name}: ${rows.length} bản ghi${r.format === "chuan" ? " (file cột chuẩn, giữ nguyên các cột)" : r.missing.length ? ` (thiếu cột: ${r.missing.join(", ")})` : ""}`);
+          }
         }
-        all = all.concat(rows);
+        // Mỗi chuỗi tìm trong file = một lượt trong log (file cũ có thể chứa nhiều chuỗi / nhiều sheet).
+        const chk = checkImport(rows, settings.searchString, settings.fromYear, "");
+        const one = chk.queries.length === 1;
+        for (const q of chk.queries) {
+          const part = rows.filter((r) => r.query === q.query);
+          addRun(
+            {
+              database: part[0]?.database || dbName,
+              method: `Nhập file (${f.name})`,
+              queryOriginal: settings.searchString,
+              querySent: q.query,
+              date: part.find((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.retrieved_date))?.retrieved_date,
+              reportedTotal: one && total !== null && Number.isFinite(total) ? total : null,
+              fetched: part.length,
+              note: one && total && total !== part.length ? `Lệch: web báo ${total}, file có ${part.length}.` : "",
+              blocks: q.blocks,
+              filters: webFilters.trim() || "(chưa ghi: điền ô Trường tìm + bộ lọc trước khi nhập)"
+            },
+            part,
+            countOnly
+          );
+          if (!q.matchesRq) warns.push(`${f.name}: ${q.rows} dòng dùng chuỗi KHÔNG khớp thẻ RQ (${q.blocks}). Nên chạy lại bằng chuỗi của thẻ; nếu vẫn giữ, ghi lý do ở ô dưới lượt.`);
+        }
+        if (chk.beforeYear) warns.push(`${f.name}: ${chk.beforeYear}/${rows.length} bài trước ${settings.fromYear} (IC-Y). Vẫn giữ trong 01, vòng 1 loại bằng IC-Y; lần sau lọc năm ngay trên trang web.`);
       }
-      const total = webTotal ? Number(webTotal.replace(/[.,\s]/g, "")) : null;
-      setMessage(null);
-      addRun(
-        {
-          database: dbName,
-          method: `Nhập file (${Array.from(files)
-            .map((f) => f.name)
-            .join(", ")})`,
-          queryOriginal: settings.searchString,
-          querySent: sent,
-          reportedTotal: Number.isFinite(total) ? total : null,
-          fetched: all.length,
-          note: total && total !== all.length ? `Lệch: web báo ${total}, file có ${all.length}.` : ""
-        },
-        all,
-        countOnly
-      );
-      return msgs.join(" · ");
+      const text = msgs.join(" · ");
+      if (warns.length) throw new Error(`Đã nhập, nhưng cần xem lại. ${text} ⚠ ${warns.join(" ⚠ ")}`);
+      return text;
     });
   };
 
@@ -283,11 +336,22 @@ export function CollectTab() {
             Số kết quả trang web hiển thị (để đối chiếu, không bắt buộc)
             <input value={webTotal} onChange={(e) => setWebTotal(e.target.value)} placeholder="vd: 37" />
           </label>
-          <input type="file" multiple accept=".csv,.bib,.bibtex,.txt" disabled={busy} onChange={(e) => {
+          <label>
+            Trường tìm + bộ lọc đã dùng trên web (ghi vào log)
+            <input
+              value={webFilters}
+              onChange={(e) => setWebFilters(e.target.value)}
+              placeholder={db === "acm" ? "vd: Anywhere; năm 2023–2026" : db === "ieee" ? "vd: Command Search, All Metadata; năm 2023–2026" : "vd: năm ≥ 2023"}
+            />
+          </label>
+          <input type="file" multiple accept=".csv,.bib,.bibtex,.txt,.xlsx" disabled={busy} onChange={(e) => {
             importFiles(e.target.files);
             e.target.value = "";
           }} />
-          <p className="hint">Nhận CSV của IEEE Xplore / OpenAlex / Scopus, BibTeX của ACM / Google Scholar, hoặc 01_all_records.csv đã xuất trước đó.</p>
+          <p className="hint">
+            Nhận CSV của IEEE Xplore / OpenAlex / Scopus, BibTeX của ACM / Google Scholar, file Excel (.xlsx, đọc mọi sheet), hoặc 01_all_records.csv đã xuất trước đó.
+            Chuỗi tìm và ngày lấy ghi trong file (cột Search Query / Retrieved At) được giữ nguyên.
+          </p>
         </fieldset>
       )}
 
@@ -306,28 +370,70 @@ export function CollectTab() {
       )}
 
       <h3>Các lượt đã chạy ({session.runs.length})</h3>
+      <p className="hint">
+        Mỗi lượt là một dòng trong search-log. Ô dưới mỗi lượt: ghi <b>lý do chỉnh chuỗi</b> (vd "&lt; 20 kết quả → bỏ khối O"). Nút × xóa lượt cùng các bản ghi của
+        lượt đó (bấm 2 lần).
+      </p>
       <table className="runs">
         <thead>
           <tr>
             <th>Nguồn</th>
             <th>Cách</th>
+            <th>Khối</th>
             <th>Báo</th>
             <th>Lấy</th>
             <th>Thêm</th>
+            <th />
           </tr>
         </thead>
         <tbody>
-          {session.runs.map((r) => (
-            <tr key={r.id} title={r.querySent} className={r.error ? "error-row" : ""}>
-              <td>{r.database}</td>
-              <td>{r.method.slice(0, 40)}</td>
-              <td>{r.reportedTotal ?? "—"}</td>
-              <td>{r.fetched}</td>
-              <td>{r.error ? "lỗi" : r.added}</td>
-            </tr>
-          ))}
+          {session.runs.map((r) => {
+            const blocks = r.blocks ?? (r.querySent ? describeBlocks(r.querySent, settings.searchString).label : "—");
+            const n = countRunRecords(session, r.id);
+            return (
+              <Fragment key={r.id}>
+                <tr className={r.error ? "error-row" : /KHÔNG/.test(blocks) ? "warn-row" : ""}>
+                  <td>{r.database}</td>
+                  <td title={r.method}>{r.method.slice(0, 28)}</td>
+                  <td title={blocks}>{blocks.replace(/\s*[,(].*$/, "")}</td>
+                  <td>{r.reportedTotal ?? "—"}</td>
+                  <td>{r.fetched}</td>
+                  <td>{r.error ? "lỗi" : r.added}</td>
+                  <td>
+                    <ConfirmButton
+                      className="link"
+                      confirmText="xóa?"
+                      disabled={busy}
+                      title={`Xóa lượt này${n ? ` và ${n} bản ghi của lượt` : ""}`}
+                      onConfirm={() => removeRun(r.id)}
+                    >
+                      ×
+                    </ConfirmButton>
+                  </td>
+                </tr>
+                <tr className="sub">
+                  <td colSpan={7}>
+                    <code title={r.querySent}>{r.querySent || "(không có chuỗi)"}</code>
+                    <div className="hint">
+                      {blocks}
+                      {r.filters ? ` · ${r.filters}` : ""}
+                    </div>
+                    <input className="reason" value={r.reason ?? ""} placeholder="Lý do chỉnh / ghi chú (ghi vào log)" onChange={(e) => updateRun(r.id, { reason: e.target.value })} />
+                  </td>
+                </tr>
+              </Fragment>
+            );
+          })}
         </tbody>
       </table>
+      {session.records.some((r) => !r.runId) && (
+        <p className="hint">
+          Có {session.records.filter((r) => !r.runId).length} bản ghi không gắn với lượt nào (phiên cũ trước v0.2.0, thêm theo DOI hoặc snowballing): xóa bằng × ở tab Làm sạch hoặc Xóa phiên.
+        </p>
+      )}
+      <ConfirmButton disabled={busy || (!session.runs.length && !session.records.length)} onConfirm={clearSession} confirmText="Bấm lần nữa để xóa toàn bộ phiên">
+        Xóa phiên làm việc (mọi lượt + bản ghi + snowballing)
+      </ConfirmButton>
     </div>
   );
 }

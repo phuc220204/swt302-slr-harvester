@@ -164,6 +164,66 @@ export function shortStringGroups(s: string, runs = 5): ShortGroup[] {
   return groups.filter((g) => g.strings.length);
 }
 
+/** Đưa chuỗi theo cú pháp riêng của nguồn (Semantic Scholar + | -, arXiv all:/ANDNOT) về Boolean để phân tích. */
+export function toGenericBoolean(s: string): string {
+  return s
+    .replace(/\b(all|ti|abs|au):/g, "")
+    .replace(/\bANDNOT\b/g, "AND NOT")
+    .replace(/\s\+\s/g, " AND ")
+    .replace(/\s\|\s/g, " OR ")
+    .replace(/(^|[\s(])-(?=["\w(])/g, "$1NOT ");
+}
+
+/**
+ * Mô tả số khối của chuỗi đã gửi so với search string của thẻ RQ (để ghi cột "Số khối" của search-log),
+ * vd "3 khối (P·I·O)", "2 khối (bỏ khối O)", "4 khối (thêm: AIDev)", "2 khối, KHÔNG khớp thẻ RQ (thiếu khối P)".
+ * Một khối của chuỗi gửi khớp khối j của thẻ RQ nếu mọi từ khóa của nó nằm trong khối j.
+ */
+export function describeBlocks(sent: string, original: string): { count: number | null; label: string; matchesRq: boolean } {
+  let sentBlocks: string[][];
+  let origBlocks: string[][];
+  try {
+    const root = parseQuery(toGenericBoolean(sent));
+    if (root.kind === "or") {
+      return { count: null, label: "Không chia khối AND (chuỗi dạng A OR B ở cấp ngoài cùng), KHÔNG khớp thẻ RQ", matchesRq: false };
+    }
+    sentBlocks = topBlocks(toGenericBoolean(sent));
+    origBlocks = topBlocks(original);
+  } catch {
+    return { count: null, label: "?", matchesRq: false };
+  }
+  const names = origBlocks.length === 3 ? ["P", "I", "O"] : origBlocks.map((_, i) => String(i + 1));
+  const lower = (a: string[]) => a.map((x) => x.toLowerCase());
+  const used = new Set<number>();
+  const extra: string[] = [];
+  const widened: string[] = [];
+  for (const b of sentBlocks) {
+    const terms = lower(b);
+    let j = origBlocks.findIndex((ob, k) => !used.has(k) && terms.length > 0 && terms.every((t) => lower(ob).includes(t)));
+    if (j < 0) {
+      j = origBlocks.findIndex((ob, k) => !used.has(k) && terms.some((t) => lower(ob).includes(t)));
+      if (j >= 0) widened.push(names[j]);
+    }
+    if (j >= 0) used.add(j);
+    else extra.push(b.join(" OR ") || "?");
+  }
+  const missing = names.filter((_, k) => !used.has(k));
+  const n = sentBlocks.length;
+  // Hướng dẫn cho phép: bỏ khối O (< 20 kết quả) và thêm khối tên dataset (> 500 kết quả).
+  const onlyLastMissing = !missing.length || (missing.length === 1 && missing[0] === names[names.length - 1] && names.length > 1);
+  if (!widened.length && onlyLastMissing) {
+    const notes: string[] = [];
+    if (missing.length) notes.push(`bỏ khối ${missing[0]}`);
+    if (extra.length) notes.push(`thêm: ${extra.join("; ")}`);
+    return { count: n, label: `${n} khối (${notes.length ? notes.join("; ") : names.join("·")})`, matchesRq: true };
+  }
+  const parts: string[] = [];
+  if (missing.length) parts.push(`thiếu khối ${missing.join(", ")}`);
+  if (widened.length) parts.push(`khối ${widened.join(", ")} có từ khóa ngoài thẻ`);
+  if (extra.length) parts.push(`khối ngoài thẻ: ${extra.join("; ")}`);
+  return { count: n, label: `${n} khối, KHÔNG khớp thẻ RQ (${parts.join("; ")})`, matchesRq: false };
+}
+
 /** Chuỗi bỏ khối cuối (gợi ý khi < 20 kết quả: bỏ khối O). */
 export function dropLastBlock(s: string): string {
   const root = parseQuery(s);

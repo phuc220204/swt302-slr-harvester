@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RQ_SEARCH_STRING } from "../core/query";
-import { DatabaseKey, RecordRow, SearchRun, SnowballEntry } from "../core/schema";
+import { DatabaseKey, SearchRun, SnowballEntry, StoredRow } from "../core/schema";
 
 export interface Settings {
   person: string;
@@ -12,7 +12,7 @@ export interface Settings {
 }
 
 export interface Session {
-  records: RecordRow[]; // mọi bản ghi đã lấy (chưa bỏ trùng); bỏ trùng làm lúc xem/xuất
+  records: StoredRow[]; // mọi bản ghi đã lấy (chưa bỏ trùng, có runId nội bộ); bỏ trùng làm lúc xem/xuất
   runs: SearchRun[];
   snowball: SnowballEntry[];
   enriched: number;
@@ -97,4 +97,14 @@ export function readFileText(file: File): Promise<string> {
 
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10);
+}
+
+/** Xóa một lượt cùng mọi bản ghi lấy về trong lượt đó (bản ghi có runId của lượt). */
+export function removeRunFromSession(s: Session, runId: string): Session {
+  return { ...s, runs: s.runs.filter((r) => r.id !== runId), records: s.records.filter((r) => r.runId !== runId) };
+}
+
+/** Số bản ghi của một lượt còn trong phiên. */
+export function countRunRecords(s: Session, runId: string): number {
+  return s.records.reduce((n, r) => n + (r.runId === runId ? 1 : 0), 0);
 }

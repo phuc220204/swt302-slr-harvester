@@ -22,6 +22,7 @@ export interface PageReadResult {
   items: RawItem[];
   blocked: boolean; // trang captcha / chặn truy cập
   noResults: boolean; // trang kết quả hợp lệ nhưng nguồn báo 0 kết quả
+  filters: string; // trường tìm + bộ lọc năm đọc từ URL trang (để ghi search-log)
 }
 
 export function readScholarPage(): PageReadResult {
@@ -62,6 +63,13 @@ export function readScholarPage(): PageReadResult {
     totalText: txt(document.querySelector("#gs_ab_md .gs_ab_mdw, #gs_ab_md")),
     items,
     blocked,
+    filters: [
+      u.searchParams.get("as_ylo") ? `năm ≥ ${u.searchParams.get("as_ylo")}` : "không lọc năm",
+      u.searchParams.get("as_yhi") ? `năm ≤ ${u.searchParams.get("as_yhi")}` : "",
+      u.searchParams.get("as_occt") === "title" ? "chỉ tìm trong tiêu đề" : ""
+    ]
+      .filter(Boolean)
+      .join("; "),
     noResults:
       !blocked &&
       items.length === 0 &&
@@ -103,11 +111,22 @@ export function readAcmPage(): PageReadResult {
   return {
     site: "acm",
     pageUrl: location.href,
-    query: u.searchParams.get("AllField") ?? u.searchParams.get("fillQuickSearch") ?? "",
+    query: u.searchParams.get("AllField") ?? u.searchParams.get("text1") ?? u.searchParams.get("fillQuickSearch") ?? "",
     start: Number(u.searchParams.get("startPage") ?? "0"),
     totalText: txt(document.querySelector(".hitsLength, .result__count")),
     items,
     blocked,
+    filters: [
+      u.searchParams.get("AllField") !== null
+        ? `trường: AllField (Anywhere)${/\b(Title|Abstract|Keyword)\s*:/i.test(u.searchParams.get("AllField") ?? "") ? " có giới hạn trường trong chuỗi" : ""}`
+        : u.searchParams.get("field1")
+          ? `trường: ${u.searchParams.get("field1")}`
+          : "",
+      u.searchParams.get("AfterYear") ? `năm ≥ ${u.searchParams.get("AfterYear")}` : "không lọc năm",
+      u.searchParams.get("BeforeYear") ? `năm ≤ ${u.searchParams.get("BeforeYear")}` : ""
+    ]
+      .filter(Boolean)
+      .join("; "),
     noResults:
       !blocked &&
       items.length === 0 &&

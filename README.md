@@ -8,11 +8,24 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 - Tự động hóa **chỉ qua API** (OpenAlex, Semantic Scholar, IEEE Xplore, arXiv).
 - **Google Scholar và ACM DL không bị truy vấn tự động.** Bạn tự tìm trên web rồi nhập file BibTeX/CSV xuất ra, hoặc bấm "Đọc trang đang xem". Nút này chỉ đọc trang đang mở: không tự chuyển trang, không vượt captcha.
-- Mỗi lượt ghi **đúng chuỗi đã gửi**, ngày, số kết quả nguồn báo và số lấy về.
-- Bỏ trùng theo DOI rồi theo tiêu đề chuẩn hóa, có số trước/sau.
+- Mỗi lượt ghi **đúng chuỗi đã gửi**, ngày, số khối (3/4/2), trường tìm + bộ lọc năm, số kết quả nguồn báo, số lấy về và **lý do chỉnh**.
+- `record_id` đánh khi gộp, **trước** bỏ trùng (đúng Bước 4). Bỏ trùng theo DOI, rồi theo tiêu đề + tác giả + năm (không có DOI: tiêu đề + năm), có số trước/sau.
 - Đếm ô trống ở `doi`/`abstract`/`year` và bổ sung abstract theo DOI.
 - Snowballing một lượt (lùi + tiến).
-- Xuất CSV UTF-8 có BOM, kèm đoạn Markdown để dán vào `search-log.md`.
+- Xuất `01_all_records.csv` (UTF-8 có BOM), khung `02_after_screening_v1.csv`, và đoạn Markdown để dán vào `search-log.md`.
+- Nhập file CSV / BibTeX / **Excel .xlsx** (đọc mọi sheet); cảnh báo khi chuỗi trong file không khớp thẻ RQ hoặc có bài trước IC-Y.
+- Xóa từng lượt (kèm bản ghi của lượt) hoặc xóa cả phiên: bấm 2 lần.
+
+## Có gì mới ở v0.2.0
+
+- **Xóa được:** nút × ở mỗi lượt trong tab Thu thập xóa lượt đó và các bản ghi của nó. Nút **Xóa phiên làm việc** có ở tab Thu thập và tab Xuất. Bấm lần 1 nút đổi chữ thành "Bấm lần nữa…", bấm lần 2 mới xóa (side panel không hiện hộp thoại xác nhận nên bản cũ bấm không có tác dụng).
+- **Đúng định dạng của cô (RBL-1 Bước 3–4):**
+  - `record_id` đánh trước bỏ trùng, nên 01 có thể nhảy số (R001, R003…). Giữ nguyên id này ở 02, 03.
+  - Bỏ trùng: cùng DOI, hoặc cùng tên + tác giả + năm. Bản hội nghị / bản tạp chí mở rộng không tự gộp: đánh EC-D ở vòng 1.
+  - `url` = `https://doi.org/<DOI>` khi có DOI.
+  - search-log có cột Nguồn, Số khối, Trường tìm + bộ lọc, Lý do chỉnh; ghi số bản ghi không có DOI.
+  - Thêm nút tải khung `02_after_screening_v1.csv` (01 + `v1_decision`, `v1_reason` để trống).
+- **Nhập .xlsx:** đọc file Excel của công cụ khác (cột Title, Authors, Year, Venue, DOI, Source, Search Query, Retrieved At…), giữ chuỗi tìm và ngày lấy của từng dòng. Mỗi chuỗi tìm trong file thành một lượt trong log.
 
 ## Cài đặt (2 phút, không cần Node)
 
@@ -20,11 +33,11 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 **Cách A: dùng bản zip (khuyên dùng cho cả nhóm)**
 
-1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.1.1.zip` (ở mục **Assets**, **không** tải "Source code").
+1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.2.0.zip` (ở mục **Assets**, **không** tải "Source code").
 2. Chuột phải vào file zip → **Extract All…** → **Extract**. Windows tạo 2 lớp thư mục:
 
    ```
-   swt302-slr-harvester-v0.1.1\          <- lớp ngoài, KHÔNG chọn thư mục này
+   swt302-slr-harvester-v0.2.0\          <- lớp ngoài, KHÔNG chọn thư mục này
    └─ swt302-slr-harvester\              <- CHỌN thư mục này
       ├─ manifest.json
       ├─ sidepanel.html
@@ -91,14 +104,24 @@ Dán key ở tab **1. Thiết lập** (ô mật khẩu). Key chỉ lưu trong tr
    - Bài trước IC-Y và bài đã có trong bảng bị loại tự động.
 6. **Xuất:**
    - Tải `01_all_records.csv` và chép vào `<ten>/SLR/`.
+   - Tải khung `02_after_screening_v1.csv` để điền vòng 1 (INCLUDE / EXCLUDE / Unsure + mã IC/EC). Không sửa 13 cột cũ.
    - Bấm **Chép đoạn search-log** rồi dán vào `<ten>/SLR/search-log.md`.
    - Commit theo quy ước của nhóm.
+
+### Trước khi nộp 01 (đối chiếu trang của cô)
+
+- [ ] Đủ 13 cột chuẩn, đúng thứ tự, UTF-8 (công cụ làm sẵn).
+- [ ] Chuỗi đã gửi **là String A của thẻ RQ** (cột Số khối ghi `3 khối (P·I·O)`), hoặc biến thể cho phép: `2 khối (bỏ khối O)` khi < 20 kết quả, `4 khối (thêm: AIDev)` khi > 500 kết quả. Dòng ghi **KHÔNG khớp thẻ RQ** (màu cam trong bảng lượt) thì chạy lại bằng chuỗi của thẻ.
+- [ ] Ô **Lý do chỉnh** dưới mỗi lượt đã điền cho mọi lượt có chỉnh chuỗi.
+- [ ] Cột **Trường tìm + bộ lọc** có lọc năm ≥ IC-Y. Với file nhập từ web (IEEE, ACM), điền ô "Trường tìm + bộ lọc đã dùng trên web" **trước** khi chọn file.
+- [ ] Số trước/sau bỏ trùng và số bản ghi không có DOI đã có trong log.
+- [ ] Lượt chạy thử / lượt sai đã xóa bằng nút ×.
 
 ## Hướng dẫn theo người
 
 | Người | Nguồn | Cách lấy |
 |---|---|---|
-| **Yến Nhi** | IEEE Xplore | 1. Trên ieeexplore.ieee.org vào **Advanced Search → Command Search**, dán chuỗi trong ô "Chuỗi gửi tới IEEE Xplore" và lọc năm ≥ IC-Y.<br>2. Ghi lại số kết quả trang web báo, rồi **Export → CSV** (tối đa 2.000 dòng/lần).<br>3. Trong extension, nhập số kết quả vào ô "Số kết quả trang web hiển thị", rồi chọn file CSV.<br>Có IEEE API key thì bấm **Chạy API IEEE Xplore** để đối chiếu. |
+| **Yến Nhi** | IEEE Xplore | 1. Trên ieeexplore.ieee.org vào **Advanced Search → Command Search**, dán **nguyên** chuỗi trong ô "Chuỗi gửi tới IEEE Xplore" (đủ 3 khối, không bỏ khối P) và lọc năm ≥ IC-Y.<br>2. Ghi lại số kết quả trang web báo, rồi **Export → CSV** (tối đa 2.000 dòng/lần).<br>3. Trong extension, nhập số kết quả vào ô "Số kết quả trang web hiển thị", ghi bộ lọc vào ô "Trường tìm + bộ lọc", rồi chọn file CSV.<br>Có IEEE API key thì bấm **Chạy API IEEE Xplore** để đối chiếu. |
 | **Phương** | ACM DL | 1. Trên dl.acm.org vào **Advanced Search**, dán chuỗi (Search within: Abstract/Title) và lọc năm.<br>2. Ở mỗi trang kết quả, tick chọn tất cả → **Export Citations → BibTeX → Download**.<br>3. Trong extension, chọn tất cả file `.bib` một lần.<br>Cách nhanh hơn: ở mỗi trang kết quả bấm **Đọc trang đang xem**. File BibTeX đầy đủ abstract hơn. |
 | **Tùng** | OpenAlex | 1. Dán OpenAlex key, rồi bấm **Chạy API OpenAlex**. Mặc định tìm trong tiêu đề + abstract.<br>2. Đối chiếu bằng cách dán cùng chuỗi lên openalex.org. |
 | **Khoa** | Semantic Scholar | 1. Bấm **Chạy API Semantic Scholar** với chuỗi đã chuyển cú pháp (`+` là AND, `\|` là OR).<br>2. Bấm **+ Thêm chuỗi rút gọn** để chạy thêm 4–5 lượt, mỗi khối một từ khóa.<br>3. Mỗi lượt được ghi riêng. Bị 429 thì cứ để công cụ tự chờ.<br>S2 **không tính vào PRISMA**, chủ yếu để tìm seed và snowballing. |
@@ -113,15 +136,18 @@ PL nạp các file `01_all_records.csv` hoặc `03_final_included.csv` của m�
 
 ## Lưu ý về số liệu
 
-- **Bỏ trùng:** cùng DOI là trùng. Không có DOI hoặc khác DOI nhưng cùng tiêu đề chuẩn hóa (chữ thường, bỏ dấu câu, gộp khoảng trắng) cũng là trùng. Nếu một bản là preprint arXiv và bản kia đã đăng, công cụ giữ DOI và venue của bản đã đăng.
+- **Bỏ trùng (Bước 4):** cùng DOI là trùng. Không thì cùng tiêu đề chuẩn hóa (chữ thường, bỏ dấu câu) + họ tác giả đầu + năm là trùng; nếu một bên thiếu tác giả thì so tiêu đề + năm. Giữ bản đầy đủ hơn (bản đã đăng hơn preprint) và điền ô trống từ bản bị bỏ. Preprint và bản đã đăng khác năm không tự gộp: người lọc đánh EC-D ở vòng 1.
+- **`record_id`:** đánh R001… cho mọi bản ghi theo thứ tự gộp, trước bỏ trùng. 01 giữ id của bản được giữ, nên có thể nhảy số.
+- **Scholar ra 0 kết quả:** đề tài rất mới (PR do AI agent tạo), nên đa số chuỗi rút gọn ra 0 hoặc rất ít. Đó là kết quả thật, không phải lỗi; vẫn bấm Đọc trang đang xem để lượt 0 có trong log.
 - **`query`:** ghi chuỗi đã gửi tới nguồn đó. Với Scholar/ACM "Đọc trang đang xem" là chuỗi trên URL trang kết quả; với bài snowball là `references of <doi>` / `citations of <doi>`.
-- **Lỗi:** mọi lỗi hiện rõ và được ghi vào log (cột Ghi chú). Công cụ không bỏ qua lỗi im lặng. Timeout là 20 giây, lỗi 429/5xx được thử lại có giới hạn.
+- **File cũ làm tay (.xlsx của công cụ khác):** nhập được, nhưng nếu chuỗi trong file không phải String A thì log ghi "KHÔNG khớp thẻ RQ" và số liệu PRISMA không dựa vào được. Nên chạy lại bằng String A; nếu vẫn giữ file cũ thì ghi lý do ở ô dưới lượt.
+- **Lỗi:** mọi lỗi hiện rõ và được ghi vào log (cột cuối). Công cụ không bỏ qua lỗi im lặng. Timeout là 20 giây, lỗi 429/5xx được thử lại có giới hạn.
 
 ## Phát triển
 
 ```powershell
 npm install
-npm test          # 30 test: chuẩn hóa, CSV có BOM, BibTeX, CSV IEEE/OpenAlex, bỏ trùng, cú pháp query, đọc trang mẫu
+npm test          # 47 test: chuẩn hóa, CSV có BOM, BibTeX, CSV/xlsx, bỏ trùng, record_id, số khối, search-log, xóa lượt, đọc trang mẫu
 npm run build     # ra dist/ (Load unpacked thư mục này khi phát triển)
 npm run package   # build + nén release/swt302-slr-harvester-v<version>.zip
 npm run smoke     # gọi thật OpenAlex/arXiv/Semantic Scholar với search string của RQ
