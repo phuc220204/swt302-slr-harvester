@@ -16,6 +16,13 @@ Công cụ làm theo đúng hướng dẫn của môn:
 - Nhập file CSV / BibTeX / **Excel .xlsx** (đọc mọi sheet); cảnh báo khi chuỗi trong file không khớp thẻ RQ hoặc có bài trước IC-Y.
 - Xóa từng lượt (kèm bản ghi của lượt) hoặc xóa cả phiên: bấm 2 lần.
 
+**Hướng dẫn từng bước có hình: [docs/HUONG_DAN.md](docs/HUONG_DAN.md)**
+
+## Có gì mới ở v0.2.1
+
+- Thêm [hướng dẫn có hình](docs/HUONG_DAN.md).
+- Sửa chữ: Google Scholar là ô n4 trong PRISMA nhóm (mẫu của cô); Semantic Scholar là nguồn bổ sung. Bản trước ghi nhầm hai nguồn này "không tính vào PRISMA".
+
 ## Có gì mới ở v0.2.0
 
 - **Xóa được:** nút × ở mỗi lượt trong tab Thu thập xóa lượt đó và các bản ghi của nó. Nút **Xóa phiên làm việc** có ở tab Thu thập và tab Xuất. Bấm lần 1 nút đổi chữ thành "Bấm lần nữa…", bấm lần 2 mới xóa (side panel không hiện hộp thoại xác nhận nên bản cũ bấm không có tác dụng).
@@ -33,11 +40,11 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 **Cách A: dùng bản zip (khuyên dùng cho cả nhóm)**
 
-1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.2.0.zip` (ở mục **Assets**, **không** tải "Source code").
+1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.2.1.zip` (ở mục **Assets**, **không** tải "Source code").
 2. Chuột phải vào file zip → **Extract All…** → **Extract**. Windows tạo 2 lớp thư mục:
 
    ```
-   swt302-slr-harvester-v0.2.0\          <- lớp ngoài, KHÔNG chọn thư mục này
+   swt302-slr-harvester-v0.2.1\          <- lớp ngoài, KHÔNG chọn thư mục này
    └─ swt302-slr-harvester\              <- CHỌN thư mục này
       ├─ manifest.json
       ├─ sidepanel.html
@@ -124,8 +131,8 @@ Dán key ở tab **1. Thiết lập** (ô mật khẩu). Key chỉ lưu trong tr
 | **Yến Nhi** | IEEE Xplore | 1. Trên ieeexplore.ieee.org vào **Advanced Search → Command Search**, dán **nguyên** chuỗi trong ô "Chuỗi gửi tới IEEE Xplore" (đủ 3 khối, không bỏ khối P) và lọc năm ≥ IC-Y.<br>2. Ghi lại số kết quả trang web báo, rồi **Export → CSV** (tối đa 2.000 dòng/lần).<br>3. Trong extension, nhập số kết quả vào ô "Số kết quả trang web hiển thị", ghi bộ lọc vào ô "Trường tìm + bộ lọc", rồi chọn file CSV.<br>Có IEEE API key thì bấm **Chạy API IEEE Xplore** để đối chiếu. |
 | **Phương** | ACM DL | 1. Trên dl.acm.org vào **Advanced Search**, dán chuỗi (Search within: Abstract/Title) và lọc năm.<br>2. Ở mỗi trang kết quả, tick chọn tất cả → **Export Citations → BibTeX → Download**.<br>3. Trong extension, chọn tất cả file `.bib` một lần.<br>Cách nhanh hơn: ở mỗi trang kết quả bấm **Đọc trang đang xem**. File BibTeX đầy đủ abstract hơn. |
 | **Tùng** | OpenAlex | 1. Dán OpenAlex key, rồi bấm **Chạy API OpenAlex**. Mặc định tìm trong tiêu đề + abstract.<br>2. Đối chiếu bằng cách dán cùng chuỗi lên openalex.org. |
-| **Khoa** | Semantic Scholar | 1. Bấm **Chạy API Semantic Scholar** với chuỗi đã chuyển cú pháp (`+` là AND, `\|` là OR).<br>2. Bấm **+ Thêm chuỗi rút gọn** để chạy thêm 4–5 lượt, mỗi khối một từ khóa.<br>3. Mỗi lượt được ghi riêng. Bị 429 thì cứ để công cụ tự chờ.<br>S2 **không tính vào PRISMA**, chủ yếu để tìm seed và snowballing. |
-| **Phúc** | Google Scholar | 1. Tab Thu thập hiện 2 nhóm chuỗi rút gọn (mỗi khối một từ khóa, không ngoặc): **Đủ các khối** và **Bỏ khối O**. Bấm **mở** để tìm trên Scholar.<br>2. Ở mỗi trang kết quả, bấm **Đọc trang đang xem**, rồi tự chuyển sang trang sau và bấm tiếp.<br>3. Chuỗi nào Scholar báo **0 kết quả** thì vẫn bấm đọc: công cụ ghi lượt đó vào log với số kết quả 0 (không phải lỗi). Nhóm Đủ các khối thường ra 0 hoặc rất ít, theo hướng dẫn (< 20) chuyển sang nhóm Bỏ khối O. Chạy cả hai nhóm, công cụ tự bỏ trùng.<br>4. Hoặc lưu bài vào My library → Export BibTeX rồi nhập file.<br>5. Bản ghi Scholar thường thiếu DOI: vào tab Làm sạch bấm **Tìm DOI theo tiêu đề** (chỉ nhận khi tiêu đề khớp hoàn toàn).<br>Scholar **không tính vào PRISMA**. |
+| **Khoa** | Semantic Scholar | 1. Bấm **Chạy API Semantic Scholar** với chuỗi đã chuyển cú pháp (`+` là AND, `\|` là OR).<br>2. Bấm **+ Thêm chuỗi rút gọn** để chạy thêm 4–5 lượt, mỗi khối một từ khóa.<br>3. Mỗi lượt được ghi riêng. Bị 429 thì cứ để công cụ tự chờ.<br>S2 là nguồn bổ sung của nhóm (ô riêng cạnh n1–n4 trong PRISMA nhóm). |
+| **Phúc** | Google Scholar | 1. Tab Thu thập hiện 2 nhóm chuỗi rút gọn (mỗi khối một từ khóa, không ngoặc): **Đủ các khối** và **Bỏ khối O**. Bấm **mở** để tìm trên Scholar.<br>2. Ở mỗi trang kết quả, bấm **Đọc trang đang xem**, rồi tự chuyển sang trang sau và bấm tiếp.<br>3. Chuỗi nào Scholar báo **0 kết quả** thì vẫn bấm đọc: công cụ ghi lượt đó vào log với số kết quả 0 (không phải lỗi). Nhóm Đủ các khối thường ra 0 hoặc rất ít, theo hướng dẫn (< 20) chuyển sang nhóm Bỏ khối O. Chạy cả hai nhóm, công cụ tự bỏ trùng; ghi lý do chạy thêm nhóm Bỏ khối O.<br>4. Hoặc lưu bài vào My library → Export BibTeX rồi nhập file.<br>5. Bản ghi Scholar thường thiếu DOI: vào tab Làm sạch bấm **Tìm DOI theo tiêu đề** (chỉ nhận khi tiêu đề khớp hoàn toàn).<br>Scholar là ô **n4** trong PRISMA nhóm. |
 | (tùy chọn) | arXiv | Bấm **Chạy API arXiv**. Công cụ tự nghỉ 3 giây giữa các trang. Venue ghi `arXiv preprint`, DOI dạng `10.48550/arxiv.<id>`. |
 
 Gặp captcha trên Google Scholar: tự xác minh trên trang, đợi một lúc rồi đọc tiếp. **Không** dùng công cụ nào để vượt captcha.

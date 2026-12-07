@@ -27,10 +27,10 @@ function translate(db: DatabaseKey, s: string): string {
 
 const GUIDE: Record<DatabaseKey, string> = {
   openalex: "Gọi API OpenAlex với nguyên search string (Boolean). Muốn đối chiếu số kết quả thì dán cùng chuỗi vào ô tìm trên openalex.org.",
-  s2: "Gọi API /paper/search/bulk. Có thể chạy nhiều chuỗi (mỗi dòng một lượt); công cụ ghi số kết quả từng lượt. Semantic Scholar không tính vào PRISMA, dùng để tìm seed và snowballing.",
+  s2: "Gọi API /paper/search/bulk. Có thể chạy nhiều chuỗi (mỗi dòng một lượt); công cụ ghi số kết quả từng lượt. Semantic Scholar là nguồn bổ sung (ô riêng cạnh n1–n4 trong PRISMA nhóm), cũng dùng cho snowballing.",
   ieee: "Cách chuẩn: IEEE Xplore → Advanced Search → Command Search, dán chuỗi, lọc năm, Export → CSV (tối đa 2.000/lần) rồi bấm Nhập file. Có API key thì bấm Chạy API.",
   acm: "ACM DL không có API. Tìm trên dl.acm.org (Advanced Search, dán chuỗi), mỗi trang chọn tất cả → Export Citations → BibTeX, rồi Nhập file (chọn nhiều file một lúc). Có thể bấm Đọc trang đang xem để lấy nhanh, nhưng file BibTeX đầy đủ hơn.",
-  scholar: "Google Scholar cấm truy vấn tự động. Dán từng chuỗi rút gọn dưới đây vào scholar.google.com, rồi ở mỗi trang kết quả bấm Đọc trang đang xem (tự bạn chuyển trang). Hoặc lưu vào My library → Export BibTeX rồi Nhập file. Scholar không tính vào PRISMA.",
+  scholar: "Google Scholar cấm truy vấn tự động. Dán từng chuỗi rút gọn dưới đây vào scholar.google.com, rồi ở mỗi trang kết quả bấm Đọc trang đang xem (tự bạn chuyển trang). Hoặc lưu vào My library → Export BibTeX rồi Nhập file. Scholar là ô n4 trong PRISMA nhóm.",
   arxiv: "Gọi API arXiv (all:), công cụ tự nghỉ 3 giây giữa các trang. venue = arXiv preprint, DOI dạng 10.48550/arxiv.<id>."
 };
 
@@ -263,7 +263,7 @@ export function CollectTab() {
       {db === "scholar" ? (
         <div>
           <b>Chuỗi rút gọn cho Google Scholar</b> (mỗi khối một từ khóa, không ngoặc). Bấm <i>mở</i>, rồi ở mỗi trang kết quả bấm <i>Đọc trang đang xem</i>.
-          Chuỗi ra 0 kết quả vẫn bấm đọc để ghi lượt đó vào log. Scholar không tính vào PRISMA nên cứ chạy cả hai nhóm, công cụ tự bỏ trùng.
+          Chuỗi ra 0 kết quả vẫn bấm đọc để ghi lượt đó vào log. Chạy nhóm Đủ các khối trước; dưới 20 kết quả thì chạy thêm nhóm Bỏ khối O (luật của cô) và ghi lý do. Công cụ tự bỏ trùng.
           {groups.map((g) => (
             <div key={g.label}>
               <div className="group-label">{g.label}</div>
