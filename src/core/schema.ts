@@ -62,7 +62,7 @@ export interface SearchRun {
   error?: string;
   /** Mô tả số khối của chuỗi đã gửi so với thẻ RQ, vd "3 khối (P·I·O)", "2 khối (bỏ khối O)". */
   blocks?: string;
-  /** Trường tìm + bộ lọc đã dùng, vd "tiêu đề + abstract; năm ≥ 2023". */
+  /** Trường tìm + bộ lọc đã dùng, vd "tiêu đề + abstract; năm ≥ 2018". */
   filters?: string;
   /** Lý do chỉnh chuỗi / ghi chú của người chạy (sửa được trên bảng lượt). */
   reason?: string;

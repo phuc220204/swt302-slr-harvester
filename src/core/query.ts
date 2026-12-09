@@ -7,8 +7,8 @@ export type QNode =
 
 type Tok = { t: "(" | ")" | "AND" | "OR" | "NOT" } | { t: "TERM"; text: string; phrase: boolean };
 
-export const RQ_SEARCH_STRING =
-  '("AI-generated pull requests" OR "agentic pull requests" OR AIDev OR "coding agents") AND ("risk-based testing" OR "code churn" OR "change size" OR "test prioritization") AND ("test changes" OR "test co-change" OR "test frequency" OR "untested changes")';
+// String A của thẻ RQ nằm ở rq.ts (mọi thông tin của đề gom một chỗ).
+export { RQ_SEARCH_STRING } from "./rq";
 
 function tokenize(s: string): Tok[] {
   const toks: Tok[] = [];
@@ -176,7 +176,7 @@ export function toGenericBoolean(s: string): string {
 
 /**
  * Mô tả số khối của chuỗi đã gửi so với search string của thẻ RQ (để ghi cột "Số khối" của search-log),
- * vd "3 khối (P·I·O)", "2 khối (bỏ khối O)", "4 khối (thêm: AIDev)", "2 khối, KHÔNG khớp thẻ RQ (thiếu khối P)".
+ * vd "3 khối (P·I·O)", "2 khối (bỏ khối O)", "4 khối (thêm: OWASP Benchmark)", "2 khối, KHÔNG khớp thẻ RQ (thiếu khối P)".
  * Một khối của chuỗi gửi khớp khối j của thẻ RQ nếu mọi từ khóa của nó nằm trong khối j.
  */
 export function describeBlocks(sent: string, original: string): { count: number | null; label: string; matchesRq: boolean } {

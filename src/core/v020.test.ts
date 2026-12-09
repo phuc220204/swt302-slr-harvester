@@ -5,6 +5,7 @@ import { parseCsv, toCsv } from "./csv";
 import { dedupe, firstAuthorSurname } from "./dedup";
 import { build01, build02Skeleton, V1_COLUMNS } from "./export";
 import { canonicalDatabase, checkImport, importXlsx, normalizeDate, splitCommaAuthors } from "./importCsv";
+import { DATASET_TERM } from "./rq";
 import { describeBlocks, dropLastBlock, RQ_SEARCH_STRING, shortStringGroups, toArxiv, toSemanticScholar } from "./query";
 import { COLUMNS, makeRow } from "./schema";
 import { buildSearchLog } from "./searchLog";
@@ -74,7 +75,7 @@ describe("số khối của chuỗi", () => {
   it("chuỗi của thẻ và các biến thể hợp lệ", () => {
     expect(describeBlocks(RQ_SEARCH_STRING, RQ_SEARCH_STRING)).toMatchObject({ count: 3, label: "3 khối (P·I·O)", matchesRq: true });
     expect(describeBlocks(dropLastBlock(RQ_SEARCH_STRING), RQ_SEARCH_STRING).label).toBe("2 khối (bỏ khối O)");
-    expect(describeBlocks(`${RQ_SEARCH_STRING} AND AIDev`, RQ_SEARCH_STRING).label).toBe("4 khối (thêm: AIDev)");
+    expect(describeBlocks(`${RQ_SEARCH_STRING} AND "${DATASET_TERM}"`, RQ_SEARCH_STRING).label).toBe(`4 khối (thêm: ${DATASET_TERM})`);
     expect(describeBlocks(toSemanticScholar(RQ_SEARCH_STRING), RQ_SEARCH_STRING).label).toBe("3 khối (P·I·O)");
     expect(describeBlocks(toArxiv(RQ_SEARCH_STRING), RQ_SEARCH_STRING).label).toBe("3 khối (P·I·O)");
     const [full, noO] = shortStringGroups(RQ_SEARCH_STRING);

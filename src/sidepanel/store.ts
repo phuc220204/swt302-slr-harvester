@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RQ_SEARCH_STRING } from "../core/query";
+import { DEFAULT_FROM_YEAR, LEGACY_FROM_YEARS, LEGACY_SEARCH_STRINGS, RQ_SEARCH_STRING } from "../core/rq";
 import { DatabaseKey, SearchRun, SnowballEntry, StoredRow } from "../core/schema";
 
 export interface Settings {
@@ -21,7 +21,7 @@ export interface Session {
 export const DEFAULT_SETTINGS: Settings = {
   person: "",
   database: "openalex",
-  fromYear: 2023,
+  fromYear: DEFAULT_FROM_YEAR,
   searchString: RQ_SEARCH_STRING,
   maxRecords: 2000,
   keys: { openalex: "", ieee: "", s2: "" }
@@ -71,8 +71,22 @@ function usePersisted<T>(key: string, fallback: T): [T, (fn: (prev: T) => T) => 
   return [value, update, ready];
 }
 
+/** Cài đặt lưu từ bản dùng cho đề trước: đổi chuỗi và IC-Y cũ sang đề hiện tại (giữ họ tên, nguồn, key). */
+export function migrateSettings(s: Settings): Settings {
+  const out = { ...s };
+  if (LEGACY_SEARCH_STRINGS.includes(out.searchString)) out.searchString = RQ_SEARCH_STRING;
+  if (LEGACY_FROM_YEARS.includes(out.fromYear)) out.fromYear = DEFAULT_FROM_YEAR;
+  return out;
+}
+
 export function useSettings() {
-  return usePersisted<Settings>("slr_settings", DEFAULT_SETTINGS);
+  const [s, update, ready] = usePersisted<Settings>("slr_settings", DEFAULT_SETTINGS);
+  const migrated = migrateSettings(s);
+  useEffect(() => {
+    if (ready && (migrated.searchString !== s.searchString || migrated.fromYear !== s.fromYear)) update(migrateSettings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  return [migrated, update, ready] as const;
 }
 
 export function useSession() {

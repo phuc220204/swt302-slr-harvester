@@ -1,4 +1,5 @@
 import { parseQuery, RQ_SEARCH_STRING } from "../core/query";
+import { RQ_CODE, RQ_TITLE } from "../core/rq";
 import { DATABASES, DatabaseKey } from "../core/schema";
 import { useApp } from "./context";
 
@@ -21,6 +22,9 @@ export function SettingsTab() {
   }
   return (
     <div className="stack">
+      <p className="hint">
+        Đề: <b>{RQ_CODE}</b> · {RQ_TITLE}
+      </p>
       <label>
         Họ tên (ghi vào search-log)
         <input value={s.person} placeholder="vd: Mạc Minh Tùng" onChange={(e) => setSettings((x) => ({ ...x, person: e.target.value }))} />

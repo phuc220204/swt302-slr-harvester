@@ -1,8 +1,8 @@
 # Hướng dẫn dùng SWT302 SLR Harvester, từng bước có hình
 
-Dành cho thành viên nhóm N1 làm RBL-1 (Tuần 6). Quy trình 12 bước của môn (cái gì làm trước, ra file nào) nằm ở `HUONG_DAN_RBL1.md` trong repo nhóm; file này chỉ nói **bấm gì trong extension**.
+Dành cho thành viên nhóm N1 làm RBL-1 (Tuần 6). Quy trình 12 bước của môn (cái gì làm trước, ra file nào) nằm trong issue phân công của bạn ở repo nhóm `RT-SWT302-W3-01-nhom1`; file này chỉ nói **bấm gì trong extension**.
 
-Ảnh chụp từ bản v0.2.1, dữ liệu thật lấy từ OpenAlex ngày 08/12/2026, tên người dùng là "Sinh viên mẫu".
+Ảnh chụp từ bản v0.2.1 khi nhóm còn làm đề trước, nên chuỗi và số liệu trong ảnh khác đề W3-01; các nút và vị trí không đổi ở v0.3.0. Số liệu ví dụ trong chữ là của đề W3-01, lấy ngày 09/12/2026.
 
 ## Mục lục
 
@@ -10,7 +10,7 @@ Dành cho thành viên nhóm N1 làm RBL-1 (Tuần 6). Quy trình 12 bước c�
 2. [Thiết lập](#2-tab-1-thiết-lập)
 3. [Thu thập theo từng nguồn](#3-tab-2-thu-thập)
 4. [Bảng các lượt: lý do chỉnh, xóa lượt](#4-bảng-các-lượt-đã-chạy)
-5. [Làm sạch: bỏ trùng, ô trống, thêm 20 bài thẻ RQ](#5-tab-3-làm-sạch)
+5. [Làm sạch: bỏ trùng, ô trống, thêm bài nền của thẻ RQ](#5-tab-3-làm-sạch)
 6. [Snowball](#6-tab-4-snowball)
 7. [Xuất 01, khung 02, search-log](#7-tab-5-xuất)
 8. [Gộp nhóm (PL)](#8-tab-gộp-nhóm-pl)
@@ -24,7 +24,7 @@ Dành cho thành viên nhóm N1 làm RBL-1 (Tuần 6). Quy trình 12 bước c�
 2. Chuột phải file zip → **Extract All…** → **Extract**. Windows tạo 2 lớp thư mục:
 
    ```
-   swt302-slr-harvester-v0.2.1\        <- lớp ngoài, KHÔNG chọn
+   swt302-slr-harvester-v0.3.0\        <- lớp ngoài, KHÔNG chọn
    └─ swt302-slr-harvester\            <- CHỌN thư mục này (có manifest.json bên trong)
       ├─ manifest.json
       ├─ sidepanel.html  background.js
@@ -46,7 +46,7 @@ Báo "Manifest file is missing" / "Tệp kê khai bị thiếu" nghĩa là chọ
 
 1. **Họ tên**: ghi vào đầu đoạn search-log.
 2. **Nguồn phụ trách**: chọn dòng có tên mình (IEEE Xplore — Yến Nhi, ACM DL — Phương, OpenAlex — Tùng, Semantic Scholar — Khoa, Google Scholar — Phúc).
-3. **IC-Y: năm xuất bản từ** = `2023` (đã chốt trong `ie_criteria.md`). Công cụ lọc năm khi gọi API và cảnh báo khi file nhập có bài trước năm này.
+3. **IC-Y: năm xuất bản từ** = `2018` (đã chốt trong `team-synthesis/ie_criteria.md`). Công cụ lọc năm khi gọi API và cảnh báo khi file nhập có bài trước năm này.
 4. **Search string**: phải là **String A** của thẻ RQ (3 khối P · I · O). Lỡ sửa thì bấm *Khôi phục search string gốc của thẻ RQ*.
 5. **API key** (không bắt buộc): dán vào ô tương ứng. Key chỉ lưu trong trình duyệt của bạn. **Không** dán key vào repo, báo cáo, prompt AI, và che key khi chụp màn hình.
 
@@ -67,27 +67,27 @@ Nội dung tab đổi theo nguồn bạn chọn ở tab Thiết lập.
 
 ![Cảnh báo dưới 20 kết quả](img/03-duoi-20-ket-qua.jpg)
 
-Ví dụ thật ngày 08/12: String A trên OpenAlex (tiêu đề + abstract, năm ≥ 2023) chỉ ra **1** kết quả. Công cụ gợi ý bỏ khối O; bấm **dùng chuỗi này** rồi **Chạy API** lần nữa ra **16** kết quả. Trên 500 kết quả thì công cụ gợi ý thêm `AND "AIDev"`.
+Ví dụ thật ngày 09/12: String A trên OpenAlex (tiêu đề + abstract, năm ≥ 2018) ra **56** kết quả, nằm trong khoảng 20–500 nên giữ nguyên chuỗi. Dưới 20 thì công cụ gợi ý bỏ khối O (bỏ khối O ra 106). Trên 500 thì công cụ gợi ý thêm `AND "OWASP Benchmark"`; bấm **dùng chuỗi này** rồi chạy lại.
 
 ### IEEE Xplore (Nhi): xuất CSV rồi nhập
 
 ![Tab Thu thập, nguồn IEEE Xplore](img/09-ieee.jpg)
 
 1. Chép chuỗi trong ô **Chuỗi gửi tới IEEE Xplore**.
-2. Trên ieeexplore.ieee.org: **Advanced Search → Command Search** → dán chuỗi → Search → lọc năm 2023 trở đi ở cột trái.
+2. Trên ieeexplore.ieee.org: **Advanced Search → Command Search** → dán chuỗi → Search → lọc năm 2018 trở đi ở cột trái.
 3. Ghi lại số kết quả trang báo. Bấm **Export → Search Results → CSV** (tối đa 2.000 dòng/lần).
 4. Về extension, khung **Nhập file xuất từ trang web**:
    - **Số kết quả trang web hiển thị**: số ở bước 3.
-   - **Trường tìm + bộ lọc**: vd `Command Search, All Metadata; năm 2023–2026`.
+   - **Trường tìm + bộ lọc**: vd `Command Search, All Metadata; năm 2018–2026`.
    - **Choose Files** → chọn file CSV vừa tải.
 5. Có IEEE API key thì bấm **Chạy API IEEE Xplore** thay cho bước 2–4.
 
 ### ACM DL (Phương): đọc trang hoặc nhập BibTeX
 
-1. Trên dl.acm.org: **Advanced Search** → dán String A, chọn trường **Title / Abstract / Keyword**, lọc năm 2023 trở đi.
+1. Trên dl.acm.org: **Advanced Search** → dán String A, chọn trường **Title / Abstract / Keyword**, lọc năm 2018 trở đi.
 2. Cách 1: ở **mỗi trang kết quả**, bấm **Đọc trang đang xem** trong extension, rồi tự sang trang sau và bấm tiếp.
 3. Cách 2: ở mỗi trang, chọn tất cả → **Export Citations → BibTeX** → tải file .bib → nhập vào khung **Nhập file xuất từ trang web**.
-4. Điền ô **Trường tìm + bộ lọc**, vd `Title/Abstract/Keyword; năm 2023–2026`.
+4. Điền ô **Trường tìm + bộ lọc**, vd `Title/Abstract/Keyword; năm 2018–2026`.
 
 ### Google Scholar (Phúc): đọc trang đang xem
 
@@ -112,7 +112,7 @@ Mỗi lượt là một dòng trong search-log:
 | Cột | Ý nghĩa |
 |---|---|
 | Nguồn · Cách | nguồn và cách lấy (API, Nhập file, Đọc trang đang xem, Thêm theo DOI) |
-| Khối | số khối của chuỗi đã gửi so với thẻ RQ: `3 khối (P·I·O)`, `2 khối (bỏ khối O)`, `4 khối (thêm: AIDev)`; thiếu khối P thì ghi "KHÔNG khớp thẻ RQ" |
+| Khối | số khối của chuỗi đã gửi so với thẻ RQ: `3 khối (P·I·O)`, `2 khối (bỏ khối O)`, `4 khối (thêm: OWASP Benchmark)`; thiếu khối P thì ghi "KHÔNG khớp thẻ RQ" |
 | Báo · Lấy · Thêm | số kết quả nguồn báo · số lấy về · số dòng thêm vào bảng |
 | Dòng dưới | chuỗi đã gửi nguyên văn, trường tìm + bộ lọc |
 | Ô "Lý do chỉnh / ghi chú" | **bắt buộc điền khi chỉnh chuỗi**, vd "String A ra 1 kết quả (< 20): bỏ khối O theo luật của cô" |
@@ -128,7 +128,7 @@ Lượt chạy thử, chạy sai chuỗi: xóa bằng × để log sạch.
 2. **Trống: doi · abstract · year**: đây là "Kiểm 1 phút" của cô. Abstract trống quá nửa thì bấm **Bổ sung abstract theo DOI**.
 3. **Tìm DOI theo tiêu đề**: cho bản ghi thiếu DOI (Scholar, ACM đọc trang). Chỉ nhận khi tiêu đề khớp hoàn toàn.
 4. **Chọn ngẫu nhiên 5 bản ghi để đối chiếu**: mở từng link, so tiêu đề, năm, DOI với trang gốc (phép kiểm 2 của cô).
-5. **Thêm bài theo DOI**: dán DOI hoặc link của 20 bài trên thẻ RQ (mỗi dòng một bài) → **Thêm vào bảng**. Chúng có `database = Thẻ RQ` và vẫn phải qua 2 vòng lọc.
+5. **Thêm bài theo DOI**: bấm **Nạp 19 DOI bài nền của thẻ SP27-W3-01** (hoặc dán DOI / link, mỗi dòng một bài) → **Thêm vào bảng**. Chúng có `database = Thẻ RQ` và vẫn phải qua 2 vòng lọc.
 6. Danh sách bên dưới: nút × xóa một bài khỏi bảng (vd bài rõ ràng là rác do lỗi đọc trang).
 
 Chú ý trong ảnh: "Toward Instructions-as-Code…" xuất hiện 2 lần, năm 2026 và 2025 (bản preprint và bản đăng). Công cụ **không** tự gộp vì khác năm. Khi lọc vòng 1, giữ bản đã đăng, bản kia ghi `EC-D`.
@@ -140,7 +140,7 @@ Chú ý trong ảnh: "Toward Instructions-as-Code…" xuất hiện 2 lần, nă
 Chỉ làm sau khi lọc vòng 2 xong và đã chọn seed (INCLUDE vòng 2, `near_rq` ≥ 3/4, citation 10–200).
 
 1. Dán **DOI seed**. **Lấy qua**: Semantic Scholar (theo hướng dẫn của cô); báo 429 mãi thì chọn OpenAlex.
-2. Bấm **Lùi (References)**. Công cụ loại sẵn bài trước 2023 (IC-Y) và bài đã có trong bảng (EC-D), báo "Còn N bài để lướt tiêu đề".
+2. Bấm **Lùi (References)**. Công cụ loại sẵn bài trước 2018 (IC-Y) và bài đã có trong bảng (EC-D), báo "Còn N bài để lướt tiêu đề".
 3. Lướt tiêu đề, tick bài có vẻ liên quan, bấm **Thêm … bài vào bảng**. Không có bài nào liên quan thì vẫn bấm **Thêm 0 bài vào bảng** để lượt được ghi vào bảng snowballing (số đã lướt, thêm 0). **Hủy** bỏ lượt, không ghi gì.
 4. Làm tương tự với **Tiến (Citations)**.
 5. Dòng thêm vào có `source = snowball-back` / `snowball-fwd`, `seed = DOI seed`. **Bảng snowballing** bên dưới (Seed DOI · Vòng · Hướng · Đã lướt · Thêm vào 01 · Include cuối) đi vào search-log. Cột *Include cuối* điền sau khi lọc xong 2 vòng.
