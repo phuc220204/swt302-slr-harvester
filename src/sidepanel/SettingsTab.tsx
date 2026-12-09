@@ -76,6 +76,10 @@ export function SettingsTab() {
         Semantic Scholar API key — tùy chọn, xin tại semanticscholar.org/product/api (không có key hay bị 429, công cụ tự chờ rồi thử lại)
         <input type="password" autoComplete="off" value={s.keys.s2} onChange={(e) => setSettings((x) => ({ ...x, keys: { ...x.keys, s2: e.target.value.trim() } }))} />
       </label>
+      <label>
+        Email cho Unpaywall (tab Full-text) — Unpaywall yêu cầu gửi kèm email của người dùng; không cần đăng ký
+        <input type="email" autoComplete="off" value={s.unpaywallEmail} onChange={(e) => setSettings((x) => ({ ...x, unpaywallEmail: e.target.value.trim() }))} />
+      </label>
     </div>
   );
 }

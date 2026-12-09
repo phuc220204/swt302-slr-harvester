@@ -23,6 +23,7 @@ Công cụ làm theo đúng hướng dẫn của môn:
 - **Chuyển sang đề W3-01** (SpotBugs + Find Security Bugs so với Semgrep trên OWASP Benchmark). Mọi thông tin của đề (String A, tên dataset, IC-Y, DOI bài nền) gom vào `src/core/rq.ts`; đổi đề sau này chỉ sửa file đó.
 - **IC-Y mặc định = 2018** (đã chốt trong `team-synthesis/ie_criteria.md`). Máy đã cài v0.2.x tự đổi chuỗi và IC-Y của đề cũ sang đề mới khi mở panel; họ tên, nguồn và API key được giữ. Chuỗi hoặc năm bạn đã tự chỉnh thì không bị đổi.
 - **> 500 kết quả:** gợi ý thêm `AND "OWASP Benchmark"` (tên dataset) và có nút **dùng chuỗi này**.
+- **Tab 5. Full-text (Bước 5):** nạp `02_after_screening_v1.csv`, chỉ xét dòng INCLUDE / Unsure, tìm bản mở hợp pháp qua OpenAlex, Unpaywall (điền email ở tab Thiết lập) và arXiv; hiện tên file gợi ý `Author_Year_Keyword.pdf`; chép dòng log `DOI | các cách đã thử | ngày` cho bài chưa có bản mở. Tab Snowball chuyển thành số 6.
 - Tab Thiết lập hiện mã đề. Tab Làm sạch có nút **Nạp 19 DOI bài nền của thẻ SP27-W3-01** (bài thứ 20 chỉ có link Semantic Scholar, thêm tay nếu cần).
 
 ## Có gì mới ở v0.2.1
@@ -161,7 +162,7 @@ PL nạp các file `01_all_records.csv` hoặc `03_final_included.csv` của m�
 
 ```powershell
 npm install
-npm test          # 51 test: chuẩn hóa, CSV có BOM, BibTeX, CSV/xlsx, bỏ trùng, record_id, số khối, search-log, xóa lượt, đọc trang mẫu
+npm test          # 55 test: chuẩn hóa, CSV có BOM, BibTeX, CSV/xlsx, bỏ trùng, record_id, số khối, search-log, xóa lượt, đọc trang mẫu
 npm run build     # ra dist/ (Load unpacked thư mục này khi phát triển)
 npm run package   # build + nén release/swt302-slr-harvester-v<version>.zip
 npm run smoke     # gọi thật OpenAlex/arXiv/Semantic Scholar với search string của RQ
