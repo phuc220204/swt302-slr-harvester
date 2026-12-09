@@ -86,8 +86,9 @@ describe("query", () => {
   it("phân tích search string của thẻ RQ thành 3 khối", () => {
     const b = topBlocks(RQ_SEARCH_STRING);
     expect(b).toHaveLength(3);
-    expect(b[0]).toEqual(["AI-generated pull requests", "agentic pull requests", "AIDev", "coding agents"]);
-    expect(b[2]).toContain("untested changes");
+    expect(b[0]).toEqual(["OWASP Benchmark", "static application security testing", "SAST", "vulnerability detection"]);
+    expect(b[1]).toEqual(["SpotBugs", "Find Security Bugs", "FindSecBugs", "Semgrep"]);
+    expect(b[2]).toContain("false positive");
   });
   it("Boolean giữ nguyên", () => {
     expect(toBoolean(RQ_SEARCH_STRING)).toBe(RQ_SEARCH_STRING);
@@ -103,14 +104,14 @@ describe("query", () => {
   it("chuỗi rút gọn: mỗi khối 1 từ khóa, không ngoặc", () => {
     const s = shortStrings(RQ_SEARCH_STRING);
     expect(s).toHaveLength(4);
-    expect(s[0]).toBe('"AI-generated pull requests" "risk-based testing" "test changes"');
+    expect(s[0]).toBe('"OWASP Benchmark" "SpotBugs" "precision"');
     expect(s.every((x) => !x.includes("("))).toBe(true);
   });
   it("2 nhóm chuỗi rút gọn: đủ khối và bỏ khối O", () => {
     const g = shortStringGroups(RQ_SEARCH_STRING);
     expect(g).toHaveLength(2);
     expect(g[0].strings).toEqual(shortStrings(RQ_SEARCH_STRING));
-    expect(g[1].strings[0]).toBe('"AI-generated pull requests" "risk-based testing"');
+    expect(g[1].strings[0]).toBe('"OWASP Benchmark" "SpotBugs"');
     const oTerms = topBlocks(RQ_SEARCH_STRING)[2];
     expect(g[1].strings.every((s) => oTerms.every((t) => !s.includes(t)))).toBe(true);
     expect(shortStringGroups("(a OR b) AND c")).toHaveLength(1);

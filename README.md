@@ -18,6 +18,13 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 **Hướng dẫn từng bước có hình: [docs/HUONG_DAN.md](docs/HUONG_DAN.md)**
 
+## Có gì mới ở v0.3.0 (đề SP27-W3-01)
+
+- **Chuyển sang đề W3-01** (SpotBugs + Find Security Bugs so với Semgrep trên OWASP Benchmark). Mọi thông tin của đề (String A, tên dataset, IC-Y, DOI bài nền) gom vào `src/core/rq.ts`; đổi đề sau này chỉ sửa file đó.
+- **IC-Y mặc định = 2018** (đã chốt trong `team-synthesis/ie_criteria.md`). Máy đã cài v0.2.x tự đổi chuỗi và IC-Y của đề cũ sang đề mới khi mở panel; họ tên, nguồn và API key được giữ. Chuỗi hoặc năm bạn đã tự chỉnh thì không bị đổi.
+- **> 500 kết quả:** gợi ý thêm `AND "OWASP Benchmark"` (tên dataset) và có nút **dùng chuỗi này**.
+- Tab Thiết lập hiện mã đề. Tab Làm sạch có nút **Nạp 19 DOI bài nền của thẻ SP27-W3-01** (bài thứ 20 chỉ có link Semantic Scholar, thêm tay nếu cần).
+
 ## Có gì mới ở v0.2.1
 
 - Thêm [hướng dẫn có hình](docs/HUONG_DAN.md).
@@ -40,11 +47,11 @@ Công cụ làm theo đúng hướng dẫn của môn:
 
 **Cách A: dùng bản zip (khuyên dùng cho cả nhóm)**
 
-1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.2.1.zip` (ở mục **Assets**, **không** tải "Source code").
+1. Vào [Releases](../../releases/latest) và tải `swt302-slr-harvester-v0.3.0.zip` (ở mục **Assets**, **không** tải "Source code").
 2. Chuột phải vào file zip → **Extract All…** → **Extract**. Windows tạo 2 lớp thư mục:
 
    ```
-   swt302-slr-harvester-v0.2.1\          <- lớp ngoài, KHÔNG chọn thư mục này
+   swt302-slr-harvester-v0.3.0\          <- lớp ngoài, KHÔNG chọn thư mục này
    └─ swt302-slr-harvester\              <- CHỌN thư mục này
       ├─ manifest.json
       ├─ sidepanel.html
@@ -94,14 +101,14 @@ Dán key ở tab **1. Thiết lập** (ô mật khẩu). Key chỉ lưu trong tr
 
 ## Quy trình chung (ai cũng làm)
 
-1. **Thiết lập:** điền họ tên, chọn nguồn phụ trách, IC-Y (năm tối thiểu, mặc định 2023). Search string mặc định là String A của thẻ RQ.
+1. **Thiết lập:** điền họ tên, chọn nguồn phụ trách, IC-Y (năm tối thiểu, mặc định 2018). Search string mặc định là String A của thẻ RQ.
 2. **Thu thập:** chạy theo hướng dẫn riêng của nguồn bạn (bên dưới).
-   - Nguồn báo **> 500** kết quả: thêm `AND "AIDev"`.
+   - Nguồn báo **> 500** kết quả: thêm `AND "OWASP Benchmark"` (bấm **dùng chuỗi này** trong cảnh báo).
    - Nguồn báo **< 20** kết quả: bỏ khối O. Công cụ hiện chuỗi gợi ý, bấm **dùng chuỗi này** rồi chạy lại.
 3. **Làm sạch:**
    - Xem số trước/sau bỏ trùng và số ô trống.
    - Abstract trống quá nửa thì bấm **Bổ sung abstract theo DOI**.
-   - Dán DOI của 20 bài trên thẻ RQ vào ô **Thêm bài theo DOI**. Các bài này là record ứng viên, vẫn phải screening.
+   - Bấm **Nạp 19 DOI bài nền của thẻ SP27-W3-01** rồi **Thêm vào bảng** (bài thứ 20 chỉ có link Semantic Scholar, thêm tay nếu tìm được DOI). Các bài này là record ứng viên, vẫn phải screening.
 4. **Kiểm chứng (3 phép kiểm của cô):**
    - Số "Lấy về" khớp số "Nguồn báo" và khớp số trang web hiển thị.
    - Bấm **Chọn ngẫu nhiên 5 bản ghi**, mở từng bài đối chiếu tiêu đề/năm/DOI.
@@ -118,7 +125,7 @@ Dán key ở tab **1. Thiết lập** (ô mật khẩu). Key chỉ lưu trong tr
 ### Trước khi nộp 01 (đối chiếu trang của cô)
 
 - [ ] Đủ 13 cột chuẩn, đúng thứ tự, UTF-8 (công cụ làm sẵn).
-- [ ] Chuỗi đã gửi **là String A của thẻ RQ** (cột Số khối ghi `3 khối (P·I·O)`), hoặc biến thể cho phép: `2 khối (bỏ khối O)` khi < 20 kết quả, `4 khối (thêm: AIDev)` khi > 500 kết quả. Dòng ghi **KHÔNG khớp thẻ RQ** (màu cam trong bảng lượt) thì chạy lại bằng chuỗi của thẻ.
+- [ ] Chuỗi đã gửi **là String A của thẻ RQ** (cột Số khối ghi `3 khối (P·I·O)`), hoặc biến thể cho phép: `2 khối (bỏ khối O)` khi < 20 kết quả, `4 khối (thêm: OWASP Benchmark)` khi > 500 kết quả. Dòng ghi **KHÔNG khớp thẻ RQ** (màu cam trong bảng lượt) thì chạy lại bằng chuỗi của thẻ.
 - [ ] Ô **Lý do chỉnh** dưới mỗi lượt đã điền cho mọi lượt có chỉnh chuỗi.
 - [ ] Cột **Trường tìm + bộ lọc** có lọc năm ≥ IC-Y. Với file nhập từ web (IEEE, ACM), điền ô "Trường tìm + bộ lọc đã dùng trên web" **trước** khi chọn file.
 - [ ] Số trước/sau bỏ trùng và số bản ghi không có DOI đã có trong log.
@@ -145,7 +152,7 @@ PL nạp các file `01_all_records.csv` hoặc `03_final_included.csv` của m�
 
 - **Bỏ trùng (Bước 4):** cùng DOI là trùng. Không thì cùng tiêu đề chuẩn hóa (chữ thường, bỏ dấu câu) + họ tác giả đầu + năm là trùng; nếu một bên thiếu tác giả thì so tiêu đề + năm. Giữ bản đầy đủ hơn (bản đã đăng hơn preprint) và điền ô trống từ bản bị bỏ. Preprint và bản đã đăng khác năm không tự gộp: người lọc đánh EC-D ở vòng 1.
 - **`record_id`:** đánh R001… cho mọi bản ghi theo thứ tự gộp, trước bỏ trùng. 01 giữ id của bản được giữ, nên có thể nhảy số.
-- **Scholar ra 0 kết quả:** đề tài rất mới (PR do AI agent tạo), nên đa số chuỗi rút gọn ra 0 hoặc rất ít. Đó là kết quả thật, không phải lỗi; vẫn bấm Đọc trang đang xem để lượt 0 có trong log.
+- **Scholar ra 0 kết quả:** chuỗi rút gọn nhóm Đủ các khối (vd `"OWASP Benchmark" "FindSecBugs" "recall"`) có thể ra 0 hoặc rất ít. Đó là kết quả thật, không phải lỗi; vẫn bấm Đọc trang đang xem để lượt 0 có trong log.
 - **`query`:** ghi chuỗi đã gửi tới nguồn đó. Với Scholar/ACM "Đọc trang đang xem" là chuỗi trên URL trang kết quả; với bài snowball là `references of <doi>` / `citations of <doi>`.
 - **File cũ làm tay (.xlsx của công cụ khác):** nhập được, nhưng nếu chuỗi trong file không phải String A thì log ghi "KHÔNG khớp thẻ RQ" và số liệu PRISMA không dựa vào được. Nên chạy lại bằng String A; nếu vẫn giữ file cũ thì ghi lý do ở ô dưới lượt.
 - **Lỗi:** mọi lỗi hiện rõ và được ghi vào log (cột cuối). Công cụ không bỏ qua lỗi im lặng. Timeout là 20 giây, lỗi 429/5xx được thử lại có giới hạn.
@@ -154,7 +161,7 @@ PL nạp các file `01_all_records.csv` hoặc `03_final_included.csv` của m�
 
 ```powershell
 npm install
-npm test          # 47 test: chuẩn hóa, CSV có BOM, BibTeX, CSV/xlsx, bỏ trùng, record_id, số khối, search-log, xóa lượt, đọc trang mẫu
+npm test          # 51 test: chuẩn hóa, CSV có BOM, BibTeX, CSV/xlsx, bỏ trùng, record_id, số khối, search-log, xóa lượt, đọc trang mẫu
 npm run build     # ra dist/ (Load unpacked thư mục này khi phát triển)
 npm run package   # build + nén release/swt302-slr-harvester-v<version>.zip
 npm run smoke     # gọi thật OpenAlex/arXiv/Semantic Scholar với search string của RQ

@@ -4,6 +4,7 @@
 import { JSDOM } from "jsdom";
 import { dedupe, emptyStats, sampleRows } from "../src/core/dedup";
 import { dropLastBlock, RQ_SEARCH_STRING, toArxiv, toBoolean, toSemanticScholar } from "../src/core/query";
+import { DEFAULT_FROM_YEAR, EXAMPLE_DOI } from "../src/core/rq";
 import { todayIso } from "../src/core/schema";
 import { searchArxiv } from "../src/sources/arxiv";
 import { enrichAbstracts } from "../src/sources/enrich";
@@ -15,7 +16,7 @@ import { sleep } from "../src/sources/http";
 (globalThis as { DOMParser?: unknown }).DOMParser = new JSDOM().window.DOMParser;
 
 const ctx = { maxRecords: 2000, retrievedDate: todayIso(), onProgress: (m: string) => console.log("   ", m) };
-const fromYear = 2023;
+const fromYear = DEFAULT_FROM_YEAR;
 
 async function main() {
   const all = [];
@@ -51,7 +52,7 @@ async function main() {
   console.log("\n5 bản ghi ngẫu nhiên để đối chiếu:");
   for (const r of sampleRows(en.rows, 5)) console.log(`  - [${r.database}] ${r.year} ${r.doi || "(không DOI)"} | ${r.title.slice(0, 80)}`);
 
-  const seed = "10.1145/3793302.3793618";
+  const seed = EXAMPLE_DOI;
   console.log(`\n== Snowball lùi qua OpenAlex, seed ${seed}`);
   try {
     const sb = await fetchSnowball(seed, "back", "openalex", {}, todayIso());

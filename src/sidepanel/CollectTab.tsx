@@ -11,6 +11,7 @@ import { OAField, searchOpenAlex } from "../sources/openalex";
 import { searchSemanticScholar } from "../sources/semanticScholar";
 import { HarvestResult } from "../sources/types";
 import { ConfirmButton } from "./ConfirmButton";
+import { DATASET_TERM } from "../core/rq";
 import { useApp } from "./context";
 import { countRunRecords, newId } from "./store";
 
@@ -35,7 +36,7 @@ const GUIDE: Record<DatabaseKey, string> = {
 };
 
 export function CollectTab() {
-  const { settings, session, setSession, busy, run, addRun, updateRun, removeRun, clearSession } = useApp();
+  const { settings, setSettings, session, setSession, busy, run, addRun, updateRun, removeRun, clearSession } = useApp();
   const db = settings.database;
   const dbName = DATABASES[db];
   const [sent, setSent] = useState(() => translate(db, settings.searchString));
@@ -341,7 +342,7 @@ export function CollectTab() {
             <input
               value={webFilters}
               onChange={(e) => setWebFilters(e.target.value)}
-              placeholder={db === "acm" ? "vd: Anywhere; năm 2023–2026" : db === "ieee" ? "vd: Command Search, All Metadata; năm 2023–2026" : "vd: năm ≥ 2023"}
+              placeholder={db === "acm" ? `vd: Title/Abstract/Keyword; năm ${settings.fromYear}–2026` : db === "ieee" ? `vd: Command Search, All Metadata; năm ${settings.fromYear}–2026` : `vd: năm ≥ ${settings.fromYear}`}
             />
           </label>
           <input type="file" multiple accept=".csv,.bib,.bibtex,.txt,.xlsx" disabled={busy} onChange={(e) => {
@@ -357,7 +358,11 @@ export function CollectTab() {
 
       {lastTotal !== null && lastTotal > 500 && (
         <p className="warn">
-          Hơn 500 kết quả: theo hướng dẫn, thêm <code>AND "AIDev"</code> (tên dataset) vào chuỗi rồi chạy lại.
+          Hơn 500 kết quả: theo hướng dẫn, thêm <code>AND "{DATASET_TERM}"</code> (tên dataset) vào chuỗi rồi chạy lại. Chuỗi gợi ý:{" "}
+          <code>{`${settings.searchString} AND "${DATASET_TERM}"`}</code>{" "}
+          <button className="link" onClick={() => setSettings((x) => ({ ...x, searchString: `${x.searchString} AND "${DATASET_TERM}"` }))}>
+            dùng chuỗi này
+          </button>
         </p>
       )}
       {lastTotal !== null && lastTotal < 20 && db !== "scholar" && lastRun?.querySent !== translate(db, safe(() => dropLastBlock(settings.searchString))) && (

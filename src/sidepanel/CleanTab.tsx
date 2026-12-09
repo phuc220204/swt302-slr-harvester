@@ -4,6 +4,7 @@ import { findDoi } from "../core/normalize";
 import { RecordRow, todayIso } from "../core/schema";
 import { enrichAbstracts, findDoisByTitle } from "../sources/enrich";
 import { oaToRow, openAlexByDois } from "../sources/openalex";
+import { RQ_CODE, RQ_SEED_DOIS } from "../core/rq";
 import { useApp } from "./context";
 
 export function CleanTab() {
@@ -136,10 +137,15 @@ export function CleanTab() {
 
       <fieldset>
         <legend>Thêm bài theo DOI (vd: 20 bài trên thẻ RQ)</legend>
-        <textarea rows={4} value={doiList} onChange={(e) => setDoiList(e.target.value)} placeholder={"10.1145/3793302.3793618\nhttps://doi.org/10.1145/3793302.3793620"} />
-        <button disabled={busy || !doiList.trim()} onClick={() => void addByDoi()}>
-          Thêm vào bảng
-        </button>
+        <textarea rows={4} value={doiList} onChange={(e) => setDoiList(e.target.value)} placeholder={RQ_SEED_DOIS.slice(0, 2).join("\n")} />
+        <div className="row">
+          <button className="link" disabled={busy} onClick={() => setDoiList(RQ_SEED_DOIS.join("\n"))}>
+            Nạp {RQ_SEED_DOIS.length} DOI bài nền của thẻ {RQ_CODE}
+          </button>
+          <button disabled={busy || !doiList.trim()} onClick={() => void addByDoi()}>
+            Thêm vào bảng
+          </button>
+        </div>
         <p className="hint">Các bài này là record ứng viên (database = "Thẻ RQ"), vẫn phải qua screening như bài khác.</p>
       </fieldset>
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { dedupe } from "../core/dedup";
 import { normalizeDoi, normalizeTitle } from "../core/normalize";
+import { EXAMPLE_DOI } from "../core/rq";
 import { RecordRow, todayIso } from "../core/schema";
 import { fetchSnowball, SnowDir, SnowVia } from "../sources/snowball";
 import { useApp } from "./context";
@@ -72,7 +73,7 @@ export function SnowballTab() {
       </p>
       <label>
         DOI seed
-        <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="10.1145/3793302.3793618" />
+        <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder={EXAMPLE_DOI} />
       </label>
       <label>
         Lấy qua
