@@ -9,6 +9,7 @@
     "https://api.semanticscholar.org/*",
     "https://ieeexploreapi.ieee.org/*",
     "https://export.arxiv.org/*",
+    "https://api.unpaywall.org/*",
     "https://dl.acm.org/*",
     "https://scholar.google.com/*",
     "https://scholar.google.com.vn/*"
