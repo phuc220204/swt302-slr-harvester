@@ -4,6 +4,7 @@ import { CleanTab } from "./CleanTab";
 import { CollectTab } from "./CollectTab";
 import { AppProvider, useApp } from "./context";
 import { ExportTab } from "./ExportTab";
+import { FulltextTab } from "./FulltextTab";
 import { MergeTab } from "./MergeTab";
 import { SettingsTab } from "./SettingsTab";
 import { SnowballTab } from "./SnowballTab";
@@ -12,8 +13,9 @@ const TABS = [
   ["setup", "1. Thiết lập"],
   ["collect", "2. Thu thập"],
   ["clean", "3. Làm sạch"],
-  ["snow", "4. Snowball"],
-  ["export", "5. Xuất"],
+  ["export", "4. Xuất"],
+  ["full", "5. Full-text"],
+  ["snow", "6. Snowball"],
   ["merge", "Gộp nhóm"]
 ] as const;
 
@@ -66,6 +68,7 @@ function Shell() {
         {tab === "clean" && <CleanTab />}
         {tab === "snow" && <SnowballTab />}
         {tab === "export" && <ExportTab />}
+        {tab === "full" && <FulltextTab />}
         {tab === "merge" && <MergeTab />}
       </main>
     </div>

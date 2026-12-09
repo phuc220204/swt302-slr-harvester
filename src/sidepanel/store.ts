@@ -9,6 +9,8 @@ export interface Settings {
   searchString: string;
   maxRecords: number;
   keys: { openalex: string; ieee: string; s2: string };
+  /** Email gửi kèm khi gọi Unpaywall (bắt buộc theo điều khoản của Unpaywall); chỉ lưu trong trình duyệt. */
+  unpaywallEmail: string;
 }
 
 export interface Session {
@@ -24,7 +26,8 @@ export const DEFAULT_SETTINGS: Settings = {
   fromYear: DEFAULT_FROM_YEAR,
   searchString: RQ_SEARCH_STRING,
   maxRecords: 2000,
-  keys: { openalex: "", ieee: "", s2: "" }
+  keys: { openalex: "", ieee: "", s2: "" },
+  unpaywallEmail: ""
 };
 
 export const EMPTY_SESSION: Session = { records: [], runs: [], snowball: [], enriched: 0 };
